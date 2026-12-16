@@ -3,39 +3,52 @@ package auth
 import (
 	"errors"
 	"os"
+	"sync"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 )
 
-// secret хранит ключ в памяти после первой инициализации
-var secret []byte
+var (
+	secretMu sync.RWMutex
+	secret   []byte
+)
 
-// InitSecret загружает секретный ключ из переменных окружения.
 func InitSecret() error {
 	key := os.Getenv("SECRET_KEY")
 	if key == "" {
-		return errors.New("SECRET_KEY не установлен в .env файле")
+		return errors.New("SECRET_KEY is not set")
 	}
+	secretMu.Lock()
 	secret = []byte(key)
+	secretMu.Unlock()
 	return nil
 }
 
-// GetSecret возвращает текущий секретный ключ.
 func GetSecret() []byte {
-	return secret
+	secretMu.RLock()
+	defer secretMu.RUnlock()
+	return append([]byte(nil), secret...)
 }
 
 func ParseToken(tokenString string) (string, error) {
-	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-		// Проверяем, что алгоритм подписи именно HS256
-		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, errors.New("unexpected signing method")
-		}
-		return secret, nil
-	})
+	key := GetSecret()
+	if len(key) == 0 {
+		return "", errors.New("JWT secret is not initialized")
+	}
 
-	if err != nil || !token.Valid {
+	token, err := jwt.Parse(
+		tokenString,
+		func(token *jwt.Token) (interface{}, error) {
+			if token.Method != jwt.SigningMethodHS256 {
+				return nil, errors.New("unexpected signing method")
+			}
+			return key, nil
+		},
+		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
+		jwt.WithExpirationRequired(),
+	)
+	if err != nil || token == nil || !token.Valid {
 		return "", errors.New("invalid token")
 	}
 
@@ -43,21 +56,21 @@ func ParseToken(tokenString string) (string, error) {
 	if !ok {
 		return "", errors.New("invalid claims")
 	}
-
 	userID, ok := claims["user_id"].(string)
-	if !ok {
-		return "", errors.New("no user_id in claims")
+	if !ok || userID == "" {
+		return "", errors.New("missing user_id claim")
 	}
-
 	return userID, nil
 }
 
 func GenerateToken(userID string) (string, error) {
+	key := GetSecret()
+	if len(key) == 0 {
+		return "", errors.New("JWT secret is not initialized")
+	}
 	claims := jwt.MapClaims{
 		"user_id": userID,
-		"exp":     time.Now().Add(time.Hour * 72).Unix(),
+		"exp":     time.Now().Add(72 * time.Hour).Unix(),
 	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString(secret)
+	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(key)
 }
