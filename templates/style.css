@@ -5167,3 +5167,104 @@ body.dark-theme #chatHeader.chat-header {
         min-width: 29px;
     }
 }
+
+
+/* Slightly enlarge the full-width header and let the chat wallpaper show through its glass. */
+#chatHeader.chat-header {
+    height: 56px;
+    min-height: 56px;
+    flex-basis: 56px;
+    padding: 8px 20px;
+    position: relative;
+    background: color-mix(in srgb, var(--surface-container) 48%, transparent);
+    -webkit-backdrop-filter: blur(30px) saturate(175%);
+    backdrop-filter: blur(30px) saturate(175%);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .11);
+}
+#chatHeader .avatar-wrapper,
+#chatHeader .avatar.large {
+    width: 40px;
+    height: 40px;
+}
+#chatHeader .avatar.large {
+    font-size: 16px;
+}
+#chatHeader .presence-indicator {
+    width: 9px;
+    height: 9px;
+    border-width: 1.5px;
+}
+#chatHeader .chat-header-name {
+    font-size: 16px;
+}
+#chatHeader .chat-header-actions {
+    gap: 6px;
+}
+#chatHeader .chat-header-actions .icon-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    font-size: 15px;
+}
+#chatHeader .chat-header-actions .icon-btn .ui-icon {
+    width: 17px;
+    height: 17px;
+}
+body.dark-theme #chatHeader.chat-header {
+    background: color-mix(in srgb, var(--surface-container) 54%, transparent);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .24);
+}
+
+/* The wallpaper is painted once across the full chat pane, including beneath the header. */
+.chat-area.has-chat-wallpaper {
+    isolation: isolate;
+    background: transparent;
+}
+.chat-area.has-chat-wallpaper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--chat-wallpaper-image);
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+.chat-area.has-chat-wallpaper > #chatHeader {
+    position: relative;
+    z-index: 40;
+}
+.chat-area.has-chat-wallpaper > #log.has-wallpaper {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    background-image: none;
+}
+.chat-area.has-chat-wallpaper > #log.has-wallpaper::before {
+    content: none;
+    display: none;
+}
+@media (max-width: 640px) {
+    #chatHeader.chat-header {
+        height: 52px;
+        min-height: 52px;
+        flex-basis: 52px;
+        padding: 7px 14px;
+    }
+    #chatHeader .avatar-wrapper,
+    #chatHeader .avatar.large {
+        width: 38px;
+        height: 38px;
+    }
+    #chatHeader .chat-header-actions .icon-btn {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+    }
+    #chatHeader .chat-header-actions .icon-btn .ui-icon {
+        width: 16px;
+        height: 16px;
+    }
+}
