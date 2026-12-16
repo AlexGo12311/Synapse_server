@@ -291,7 +291,8 @@ export function renderChatsList() {
                 lastTime: data.lastTime || 0,
                 lastMessageText: data.lastMessageText || t('encrypted'),
                 lastFromMe: data.lastFromMe,
-                unreadCount: data.unreadCount || 0
+                unreadCount: data.unreadCount || 0,
+                avatarUrl: data.avatarUrl || ""
             });
         }
     });
@@ -330,7 +331,7 @@ export function renderChatsList() {
             
             const avatarWrapper = document.createElement('div');
             avatarWrapper.className = 'avatar-wrapper';
-            avatarWrapper.appendChild(createAvatarElement(item.username));
+            avatarWrapper.appendChild(createAvatarElement(item.username, "", item.avatarUrl));
             
             const presenceIndicator = document.createElement("span");
             const isOnline = state.onlineStatuses.get(item.uid) === 'online';
@@ -413,9 +414,17 @@ export async function loadAllUsers() {
         users.forEach(u => {
             const uIdStr = String(u.id);
             if (uIdStr === state.userId) return;
-            if (!state.userCache.has(uIdStr)) state.userCache.set(uIdStr, { username: u.username, lastMessage: null, lastMessageText: null, lastTime: null, lastFromMe: false, unreadCount: 0 });
-            else state.userCache.get(uIdStr).username = u.username;
+            if (!state.userCache.has(uIdStr)) state.userCache.set(uIdStr, { username: u.username, avatarUrl: u.avatar_url || "", lastMessage: null, lastMessageText: null, lastTime: null, lastFromMe: false, unreadCount: 0 });
+            else {
+                state.userCache.get(uIdStr).username = u.username;
+                state.userCache.get(uIdStr).avatarUrl = u.avatar_url || state.userCache.get(uIdStr).avatarUrl || "";
+            }
         });
+        const myUser = users.find(user => String(user.id) === String(state.userId));
+        if (myUser) {
+            const myAvatar = document.getElementById("myAvatar");
+            if (myAvatar) updateAvatar(myAvatar, myUser.username, myUser.avatar_url || "");
+        }
     } catch (err) { console.log("Failed to load users:", err); }
 }
 
@@ -456,10 +465,17 @@ export async function loadLastMessages() {
                 };
             }
             
-            const decrypted = await window.decryptMessage(msg, state.userId);
+            let decrypted = "";
+            try {
+                decrypted = await window.decryptMessage(msg, state.userId) || "";
+            } catch (error) {
+                console.warn("Unable to decrypt last chat message:", msg.id, error);
+            }
+            if (!decrypted) decrypted = t("encrypted");
             const isFromMe = String(msg.from) === state.userId;
             
             partner.lastMessage = msg;
+            partner.avatarUrl = partner.avatarUrl || state.allUsersList.find(user => String(user.id) === partnerId)?.avatar_url || "";
             partner.lastMessageText = decrypted;
             partner.lastTime = msg.created_at;
             partner.lastFromMe = isFromMe;
@@ -481,6 +497,7 @@ export async function loadUnreadCountsFromServer() {
         if (!res.ok) return;
         const counts = await res.json();
         
+        state.userCache.forEach(partner => { partner.unreadCount = 0; });
         for (const [partnerId, count] of Object.entries(counts)) {
             const partner = state.userCache.get(partnerId);
             if (partner) {
@@ -709,9 +726,10 @@ export function renderNewChatList(query) {
         item.className = 'new-chat-item';
         const avatarWrapper = document.createElement('div');
         avatarWrapper.className = 'avatar-wrapper';
-        avatarWrapper.appendChild(createAvatarElement(u.username));
+        avatarWrapper.appendChild(createAvatarElement(u.username, "", u.avatar_url || ""));
         
         const presence = document.createElement('span');
+        presence.id = 'presence-' + uIdStr;
         const isOnline = state.onlineStatuses.get(uIdStr) === 'online';
         presence.className = `presence-indicator ${isOnline ? 'online' : 'offline'}`;
         avatarWrapper.appendChild(presence);
@@ -816,7 +834,9 @@ export function selectUser(targetId, targetName) {
     if (chatHeaderAvatar) {
         chatHeaderAvatar.style.background = '';
         chatHeaderAvatar.textContent = '';
-        updateAvatar(chatHeaderAvatar, targetName);
+        const avatarData = state.userCache.get(String(targetId));
+        const listedUser = state.allUsersList.find(user => String(user.id) === String(targetId));
+        updateAvatar(chatHeaderAvatar, targetName, avatarData?.avatarUrl || listedUser?.avatar_url || "");
         
         chatHeaderAvatar.style.cursor = 'pointer';
         chatHeaderAvatar.onclick = () => {
@@ -902,10 +922,52 @@ export async function loadHistory(target) {
 export function updatePresence(uid, status) {
     const uidStr = String(uid);
     state.onlineStatuses.set(uidStr, status);
-    const presenceIndicator = document.getElementById(`presence-${uidStr}`);
-    if (presenceIndicator) presenceIndicator.className = `presence-indicator ${status}`;
-    if (uidStr === state.activeTargetId) {
-        const chatHeaderPresence = document.getElementById("chatHeaderPresence");
-        if (chatHeaderPresence) chatHeaderPresence.className = `presence-indicator ${status}`;
+    document.querySelectorAll('[id="presence-' + uidStr + '"]').forEach(indicator => {
+        indicator.className = 'presence-indicator ' + status;
+    });
+
+    if (uidStr === String(state.activeTargetId || '')) {
+        const chatHeaderPresence = document.getElementById('chatHeaderPresence');
+        if (chatHeaderPresence) chatHeaderPresence.className = 'presence-indicator ' + status;
     }
+
+    const profileView = document.getElementById('profileView');
+    if (profileView && profileView.dataset.profileUserId === uidStr && profileView.style.display === 'flex') {
+        const statusText = status === 'online' ? t('online') : t('offline');
+        ['profileStatusText', 'profileStatusTextPlain'].forEach(id => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = statusText;
+        });
+        ['profileStatus', 'profileStatusPlain'].forEach(id => {
+            const element = document.getElementById(id);
+            if (element) element.className = 'profile-status ' + status;
+        });
+    }
+}
+export function updateUserAvatar(uid, username, avatarURL) {
+    const userId = String(uid);
+    let listedUser = state.allUsersList.find(user => String(user.id) === userId);
+    if (!listedUser) {
+        listedUser = { id: userId, username: username || ("User " + userId.slice(0, 6)) };
+        state.allUsersList.push(listedUser);
+    }
+    if (username) listedUser.username = username;
+    listedUser.avatar_url = avatarURL || "";
+
+    const cached = state.userCache.get(userId);
+    if (cached) {
+        cached.username = username || cached.username;
+        cached.avatarUrl = avatarURL || "";
+        state.userCache.set(userId, cached);
+    }
+
+    if (userId === String(state.activeTargetId || "")) {
+        const headerAvatar = document.getElementById("chatHeaderAvatar");
+        if (headerAvatar) updateAvatar(headerAvatar, username || state.activeTargetName || "", avatarURL || "");
+    }
+    if (userId === String(state.userId || "")) {
+        const ownAvatar = document.getElementById("myAvatar");
+        if (ownAvatar) updateAvatar(ownAvatar, username || localStorage.getItem("username") || "", avatarURL || "");
+    }
+    renderChatsList();
 }

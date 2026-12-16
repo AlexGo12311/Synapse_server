@@ -121,6 +121,7 @@ func run() error {
 	mux.Handle("/unread-counts", auth.AuthMiddleware(http.HandlerFunc(api.GetUnreadCounts)))
 	mux.Handle("/profile", auth.AuthMiddleware(http.HandlerFunc(api.GetProfile)))
 	mux.Handle("/profile/update", auth.AuthMiddleware(http.HandlerFunc(api.UpdateMyProfile)))
+	mux.Handle("/profile/avatar", auth.AuthMiddleware(http.HandlerFunc(api.ProfileAvatar)))
 	mux.Handle("/chat/wallpaper", auth.AuthMiddleware(http.HandlerFunc(api.ChatWallpaper)))
 	mux.Handle("/groups/forward", auth.AuthMiddleware(http.HandlerFunc(api.ForwardGroupMessages)))
 

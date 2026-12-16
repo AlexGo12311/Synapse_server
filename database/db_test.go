@@ -72,6 +72,7 @@ func TestNewMigratesLegacySchema(t *testing.T) {
 		}
 	}
 
+	assertColumn("users", "avatar_url")
 	assertColumn("group_members", "last_seen_at")
 	assertColumn("messages", "forwarded_from")
 	assertColumn("messages", "forwarded_from_group")

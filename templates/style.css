@@ -3867,3 +3867,156 @@ body.dark-theme .profile-map-edit .leaflet-marker-icon {
 .group-info-action-icon .ui-icon { width: 16px; height: 16px; }
 
 .group-info-avatar .ui-icon { width: 44px; height: 44px; }
+
+/* Profile photos shared between contacts and the profile editor. */
+.avatar,
+.profile-avatar {
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+.avatar.has-avatar-photo,
+.profile-avatar.has-avatar-photo {
+    color: transparent;
+    text-shadow: none;
+}
+.profile-avatar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+.profile-avatar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.avatar-edit-btn,
+.avatar-remove-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-surface);
+    color: var(--text-color);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.avatar-edit-btn:hover,
+.avatar-remove-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .12);
+}
+.avatar-remove-btn {
+    color: #d65b63;
+    border-color: color-mix(in srgb, #d65b63 38%, transparent);
+}
+
+
+/* Home hero: restore the original message emoji with a soft blooming glow. */
+.welcome-icon {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    font-size: 68px;
+    line-height: 1;
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent-color) 45%, transparent));
+}
+.welcome-icon::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -24px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent-color) 36%, transparent) 0%, color-mix(in srgb, var(--accent-color) 17%, transparent) 38%, transparent 72%);
+    filter: blur(13px);
+    opacity: .95;
+    animation: welcomeBloom 3.8s ease-in-out infinite;
+}
+@keyframes welcomeBloom {
+    0%, 100% { transform: scale(.88); opacity: .62; }
+    50% { transform: scale(1.13); opacity: 1; }
+}
+
+/* More balanced icons and softer, rounded glass controls. */
+.tab-btn {
+    border-radius: 16px;
+}
+.tab-icon {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+.tab-icon .ui-icon {
+    width: 21px;
+    height: 21px;
+    transform: none;
+    flex: 0 0 21px;
+}
+#tab-settings .tab-icon .ui-icon {
+    width: 22px;
+    height: 22px;
+}
+.user-item,
+.group-item {
+    margin: 4px 8px;
+    width: calc(100% - 16px);
+    border: 1px solid transparent;
+    border-radius: 16px;
+    overflow: hidden;
+}
+.user-item.active,
+.group-item.active {
+    border-color: color-mix(in srgb, var(--accent-color) 22%, transparent);
+    border-left-width: 1px;
+    padding-left: 16px;
+}
+.profile-btn,
+.group-info-action-btn,
+#sendBtn,
+.new-chat-btn,
+.new-group-btn,
+.welcome-action-btn,
+.settings-close,
+.btn-login,
+.btn-register {
+    border-radius: 15px;
+}
+.icon-btn {
+    border-radius: 13px;
+    overflow: hidden;
+}
+.input-area input,
+.profile-input,
+.profile-bio-edit,
+#searchInput,
+#newChatSearchInput {
+    border-radius: 15px;
+}
+.sidebar,
+.chat-header,
+.input-area,
+.settings-panel,
+.tab-pane,
+.profile-view,
+.new-chat-modal,
+.create-group-modal {
+    background-color: color-mix(in srgb, var(--surface-container) 86%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    backdrop-filter: blur(20px) saturate(145%);
+}

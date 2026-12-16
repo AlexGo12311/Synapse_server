@@ -99,7 +99,7 @@ func (s *Storage) GetPubKey(userID string) (string, error) {
 func (s *Storage) GetAllUsers() ([]models.User, error) {
 
 	rows, err := s.db.DB.Query(`
-		SELECT id, username
+		SELECT id, username, COALESCE(avatar_url, '')
 		FROM users
 		ORDER BY username ASC
 	`)
@@ -117,6 +117,7 @@ func (s *Storage) GetAllUsers() ([]models.User, error) {
 		err := rows.Scan(
 			&user.ID,
 			&user.Username,
+			&user.AvatarURL,
 		)
 
 		if err != nil {
@@ -149,6 +150,7 @@ type UserProfile struct {
 	Longitude    float64 `json:"longitude"`
 	Birthday     string  `json:"birthday"`
 	ProfileColor string  `json:"profile_color"`
+	AvatarURL    string  `json:"avatar_url"`
 }
 
 // GetProfile возвращает профиль пользователя
@@ -158,12 +160,12 @@ func (s *Storage) GetProfile(userID string) (*UserProfile, error) {
 	err := s.db.DB.QueryRow(`
 		SELECT username, COALESCE(bio, ''), COALESCE(location, ''),
 		       COALESCE(latitude, 0), COALESCE(longitude, 0),
-		       COALESCE(birthday, ''), COALESCE(profile_color, '')
+		       COALESCE(birthday, ''), COALESCE(profile_color, ''), COALESCE(avatar_url, '')
 		FROM users 
 		WHERE id = ?
 	`, userID).Scan(&profile.Username, &profile.Bio, &profile.Location,
 		&profile.Latitude, &profile.Longitude,
-		&profile.Birthday, &profile.ProfileColor)
+		&profile.Birthday, &profile.ProfileColor, &profile.AvatarURL)
 
 	if err != nil {
 		log.Println("❌ GetProfile error:", err)
@@ -199,4 +201,15 @@ func (s *Storage) UpdateProfile(userID string, bio, location, birthday, profileC
 		log.Println("❌ UpdateProfile error:", err)
 	}
 	return err
+}
+
+func (s *Storage) SetAvatarURL(userID, avatarURL string) error {
+	_, err := s.db.DB.Exec("UPDATE users SET avatar_url = ? WHERE id = ?", avatarURL, userID)
+	return err
+}
+
+func (s *Storage) GetAvatarURL(userID string) (string, error) {
+	var avatarURL string
+	err := s.db.DB.QueryRow("SELECT COALESCE(avatar_url, '') FROM users WHERE id = ?", userID).Scan(&avatarURL)
+	return avatarURL, err
 }

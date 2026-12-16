@@ -69,7 +69,8 @@ CREATE TABLE IF NOT EXISTS users (
 	latitude REAL DEFAULT 0,
 	longitude REAL DEFAULT 0,
 	birthday TEXT DEFAULT '',
-	profile_color TEXT DEFAULT ''
+	profile_color TEXT DEFAULT '',
+	avatar_url TEXT DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS messages (
@@ -126,6 +127,7 @@ CREATE TABLE IF NOT EXISTS user_chat_preferences (
 		{"group_members", "last_seen_at", "INTEGER DEFAULT 0"},
 		{"messages", "forwarded_from", "TEXT NOT NULL DEFAULT ''"},
 		{"messages", "forwarded_from_group", "TEXT NOT NULL DEFAULT ''"},
+		{"users", "avatar_url", "TEXT DEFAULT ''"},
 	}
 	for _, migration := range migrations {
 		if err := ensureColumn(ctx, d.DB, migration.table, migration.column, migration.definition); err != nil {

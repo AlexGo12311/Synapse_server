@@ -89,6 +89,12 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 		username = ""
 	}
 
+	avatarURL, avatarErr := s.store.GetAvatarURL(userID)
+	if avatarErr != nil {
+		log.Printf("Failed to get avatar URL for %s: %v", userID, avatarErr)
+		avatarURL = ""
+	}
+
 	// 🆕 Создаём клиент с поддержкой групп
 	client := models.NewClient(userID, ws)
 	go client.WritePump()
@@ -110,37 +116,32 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 
 	defer func() {
 		s.hub.Mutex.Lock()
-		delete(s.hub.Clients, userID)
-
-		// 🆕 Удаляем пользователя из всех групп в hub
-		for groupID, members := range s.hub.Groups {
-			delete(members, userID)
-			// Если группа стала пустой — можно удалить (опционально)
-			if len(members) == 0 {
-				delete(s.hub.Groups, groupID)
+		// A stale connection must never remove or mark offline a newer connection
+		// established by the same account during reconnect.
+		isCurrentConnection := s.hub.Clients[userID] == client
+		if isCurrentConnection {
+			delete(s.hub.Clients, userID)
+			for groupID, members := range s.hub.Groups {
+				delete(members, userID)
+				if len(members) == 0 {
+					delete(s.hub.Groups, groupID)
+				}
 			}
-		}
-
-		for id, c := range s.hub.Clients {
-			if id != userID {
-				c.WriteJSON(map[string]interface{}{
-					"type": "user_left",
-					"id":   userID,
-				})
-				c.WriteJSON(map[string]interface{}{
-					"type":   "presence",
-					"user":   userID,
-					"status": "offline",
-				})
+			for id, connectedClient := range s.hub.Clients {
+				if id != userID {
+					_ = connectedClient.WriteJSON(map[string]interface{}{"type": "user_left", "id": userID})
+					_ = connectedClient.WriteJSON(map[string]interface{}{"type": "presence", "user": userID, "status": "offline"})
+				}
 			}
 		}
 		s.hub.Mutex.Unlock()
 
 		client.Close()
-		log.Println("User disconnected:", userID)
+		log.Println("User disconnected:", userID, "current:", isCurrentConnection)
 	}()
 
 	s.hub.Mutex.Lock()
+	previousClient := s.hub.Clients[userID]
 	s.hub.Clients[userID] = client
 
 	var onlineUsers []string
@@ -150,6 +151,9 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	s.hub.Mutex.Unlock()
+	if previousClient != nil && previousClient != client {
+		previousClient.Close()
+	}
 
 	log.Println("User connected:", userID)
 
@@ -171,9 +175,10 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 	for id, c := range s.hub.Clients {
 		if id != userID {
 			c.WriteJSON(map[string]interface{}{
-				"type":     "user_joined",
-				"id":       userID,
-				"username": username,
+				"type":       "user_joined",
+				"id":         userID,
+				"username":   username,
+				"avatar_url": avatarURL,
 			})
 			c.WriteJSON(map[string]interface{}{
 				"type":   "presence",
@@ -261,6 +266,10 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			}
 
 			msg.From = userID
+			msg.Username = username
+			if avatarURL, avatarErr := s.store.GetAvatarURL(userID); avatarErr == nil {
+				msg.AvatarURL = avatarURL
+			}
 
 			if msg.ID == "" {
 				msg.ID = uuid.New().String()

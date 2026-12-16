@@ -263,7 +263,13 @@
             <div class="profile-view-body">
                 <!-- 🆕 Градиентная шапка -->
                 <div class="profile-hero" id="profileHero" style="display:none;">
-                    <div class="profile-avatar" id="profileAvatar"></div>
+                    <div class="profile-avatar-wrap">
+                        <div class="profile-avatar" id="profileAvatar"></div>
+                        <div class="profile-avatar-actions">
+                            <button class="avatar-edit-btn" id="avatarChangeHero" type="button">Change photo</button>
+                            <button class="avatar-remove-btn" id="avatarRemoveHero" type="button">Remove</button>
+                        </div>
+                    </div>
                     <div class="profile-name" id="profileName"></div>
                     <div class="profile-status" id="profileStatus">
                         <span class="profile-status-dot"></span>
@@ -272,7 +278,13 @@
                 </div>
                 <!-- Обычная секция (когда нет шапки) -->
                 <div class="profile-avatar-section" id="profilePlainSection">
-                    <div class="profile-avatar" id="profileAvatarPlain"></div>
+                    <div class="profile-avatar-wrap">
+                        <div class="profile-avatar" id="profileAvatarPlain"></div>
+                        <div class="profile-avatar-actions">
+                            <button class="avatar-edit-btn" id="avatarChangePlain" type="button">Change photo</button>
+                            <button class="avatar-remove-btn" id="avatarRemovePlain" type="button">Remove</button>
+                        </div>
+                    </div>
                     <div class="profile-name" id="profileNamePlain"></div>
                     <div class="profile-status" id="profileStatusPlain">
                         <span class="profile-status-dot"></span>
@@ -280,6 +292,7 @@
                     </div>
                 </div>
                 <div class="profile-info">
+                    <input type="file" id="avatarFileInput" accept="image/jpeg,image/png" hidden>
                     <!-- 🆕 Палитра выбора цвета (только для своего профиля при редактировании) -->
                     <div class="profile-field" id="profileColorField" style="display:none;">
                         <label class="profile-label" data-i18n="profile_color">Profile Color</label>

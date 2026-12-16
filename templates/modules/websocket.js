@@ -10,6 +10,9 @@ import {
     showPeerTyping,
     hidePeerTyping,
     updatePresence,
+    updateUserAvatar,
+    loadUnreadCountsFromServer,
+    loadLastMessages,
     markAsRead,
     flushPendingReads
 } from './ui.js';
@@ -19,10 +22,13 @@ export function initWebSocket() {
     if (state.wsReconnectAttempts === 0) updateConnectionStatus('connecting');
     state.ws = new WebSocket(`ws://localhost:8080/ws?token=${state.token}`);
     
-    state.ws.onopen = () => { 
-        state.wsReconnectAttempts = 0; 
-        updateConnectionStatus('connected'); 
-        state.ws.send(JSON.stringify({ type: "set_pubkey", pubKey: window.publicKeyBase64 })); 
+    state.ws.onopen = async () => {
+        state.wsReconnectAttempts = 0;
+        updateConnectionStatus('connected');
+        state.ws.send(JSON.stringify({ type: "set_pubkey", pubKey: window.publicKeyBase64 }));
+        // Refresh durable previews and unread badges after every reconnect so
+        // messages received while this socket was unavailable are not missed.
+        await Promise.all([loadLastMessages(), loadUnreadCountsFromServer()]);
     };
     
     state.ws.onclose = () => {
@@ -41,17 +47,26 @@ export function initWebSocket() {
         const d = JSON.parse(e.data);
         
         // ================= ONLINE / PRESENCE =================
-        if (d.type === "online_list") { 
-            if (Array.isArray(d.users)) {
-                d.users.forEach(uid => {
-                    const uidStr = String(uid);
-                    state.onlineStatuses.set(uidStr, 'online');
-                    updatePresence(uidStr, "online");
-                });
-            }
-            return; 
+        if (d.type === "online_list") {
+            const onlineUsers = new Set((Array.isArray(d.users) ? d.users : []).map(uid => String(uid)));
+            // Treat the server's connection snapshot as authoritative. This clears
+            // stale "online" markers left behind by a dropped socket.
+            state.onlineStatuses.clear();
+            state.allUsersList.forEach(user => {
+                const uid = String(user.id);
+                if (uid !== state.userId) {
+                    const status = onlineUsers.has(uid) ? "online" : "offline";
+                    state.onlineStatuses.set(uid, status);
+                    updatePresence(uid, status);
+                }
+            });
+            onlineUsers.forEach(uid => {
+                state.onlineStatuses.set(uid, "online");
+                updatePresence(uid, "online");
+            });
+            return;
         }
-        
+
         if (d.type === "user_joined") {
             const userId = String(d.id);
             const username = d.username;
@@ -63,17 +78,22 @@ export function initWebSocket() {
             if (!state.userCache.has(userId)) {
                 state.userCache.set(userId, {
                     username: username,
+                    avatarUrl: d.avatar_url || "",
                     lastMessage: null,
                     lastMessageText: null,
                     lastTime: null,
                     lastFromMe: false,
                     unreadCount: 0
                 });
+            } else {
+                const existing = state.userCache.get(userId);
+                existing.username = username;
+                existing.avatarUrl = d.avatar_url || existing.avatarUrl || "";
             }
             
             const existsInList = state.allUsersList.find(u => String(u.id) === userId);
             if (!existsInList) {
-                state.allUsersList.push({ id: userId, username: username });
+                state.allUsersList.push({ id: userId, username: username, avatar_url: d.avatar_url || "" });
             }
             
             updatePresence(userId, "online");
@@ -84,6 +104,11 @@ export function initWebSocket() {
             return;
         }
         
+        if (d.type === "profile_avatar") {
+            updateUserAvatar(String(d.user_id), d.username || "", d.avatar_url || "");
+            return;
+        }
+
         if (d.type === "user_left") {
             const userId = String(d.id);
             state.onlineStatuses.set(userId, 'offline');
@@ -205,101 +230,99 @@ export function initWebSocket() {
             return;
         }
         
-        // ================= ЛИЧНОЕ СООБЩЕНИЕ (с защитой от "Unknown") =================
+        // ================= PERSONAL MESSAGE =================
         if (d.type === "message") {
-            const msgIdStr = String(d.id);
-            if (state.shownMessages.has(msgIdStr)) return;
+            const msgIdStr = String(d.id || "");
+            if (!msgIdStr || state.shownMessages.has(msgIdStr)) return;
             state.shownMessages.add(msgIdStr);
-            
-            const text = await window.decryptMessage(d, state.userId);
-            const fromIdStr = String(d.from);
-            const isMe = fromIdStr === state.userId;
-            const fromUsername = isMe 
-                ? localStorage.getItem("username") 
-                : (state.userCache.get(fromIdStr)?.username || "User");
-            const replyToId = d.reply_to || null;
-            
-            if (!isMe && fromIdStr === state.activeTargetId) hidePeerTyping();
-            
+
+            const fromIdStr = String(d.from || "");
+            const isMe = fromIdStr === String(state.userId);
+            const knownUser = state.allUsersList.find(user => String(user.id) === fromIdStr);
+            const existing = state.userCache.get(fromIdStr);
+            const fromUsername = isMe
+                ? (localStorage.getItem("username") || "You")
+                : (d.username || existing?.username || knownUser?.username || ("User " + fromIdStr.slice(0, 6)));
+
+            const profileView = document.getElementById("profileView");
+            const logElement = document.getElementById("log");
+            const isConversationVisible = !isMe
+                && fromIdStr === String(state.activeTargetId || "")
+                && (!profileView || profileView.style.display !== "flex")
+                && !!logElement
+                && logElement.style.display !== "none";
+
+            let partnerData = state.userCache.get(isMe ? String(d.to) : fromIdStr);
+            const partnerID = isMe ? String(d.to) : fromIdStr;
+            const partnerUser = state.allUsersList.find(user => String(user.id) === partnerID);
+            if (!partnerData) {
+                partnerData = {
+                    username: isMe ? (partnerUser?.username || ("User " + partnerID.slice(0, 6))) : fromUsername,
+                    avatarUrl: partnerUser?.avatar_url || d.avatar_url || "",
+                    lastMessage: null,
+                    lastMessageText: null,
+                    lastTime: null,
+                    lastFromMe: false,
+                    unreadCount: 0
+                };
+            }
             if (!isMe) {
-                let partnerData = state.userCache.get(fromIdStr);
-                if (!partnerData) {
-                    const user = state.allUsersList.find(u => String(u.id) === fromIdStr);
-                    
-                    const resolvedUsername = user?.username || fromUsername;
-                    if (!resolvedUsername || resolvedUsername === "Unknown" || resolvedUsername === "User") {
-                        console.warn("⚠️ Skipping message from unknown user:", fromIdStr);
-                        return;
-                    }
-                    
-                    partnerData = { 
-                        username: resolvedUsername, 
-                        lastMessage: null, 
-                        lastMessageText: null, 
-                        lastTime: null, 
-                        lastFromMe: false, 
-                        unreadCount: 0 
-                    };
-                    state.userCache.set(fromIdStr, partnerData);
-                }
-                
-                if (fromIdStr !== state.activeTargetId) {
+                partnerData.username = d.username || partnerData.username || fromUsername;
+                partnerData.avatarUrl = d.avatar_url || partnerData.avatarUrl || partnerUser?.avatar_url || "";
+                if (!isConversationVisible) {
                     partnerData.unreadCount = (partnerData.unreadCount || 0) + 1;
                     saveUnreadCounts();
                 }
-                
-                partnerData.lastMessage = d;
-                partnerData.lastMessageText = text;
-                partnerData.lastTime = d.created_at || Date.now() / 1000;
-                partnerData.lastFromMe = false;
-                state.userCache.set(fromIdStr, partnerData);
-                renderChatsList();
             } else {
-                const toId = String(d.to);
-                let partnerData = state.userCache.get(toId);
-                if (!partnerData) {
-                    const user = state.allUsersList.find(u => String(u.id) === toId);
-                    
-                    const resolvedUsername = user?.username;
-                    if (!resolvedUsername) {
-                        console.warn("⚠️ Skipping own message to unknown user:", toId);
-                        return;
-                    }
-                    
-                    partnerData = { 
-                        username: resolvedUsername, 
-                        lastMessage: null, 
-                        lastMessageText: null, 
-                        lastTime: null, 
-                        lastFromMe: false, 
-                        unreadCount: 0 
-                    };
-                    state.userCache.set(toId, partnerData);
-                }
-                partnerData.lastMessage = d;
-                partnerData.lastMessageText = text;
-                partnerData.lastTime = d.created_at || Date.now() / 1000;
-                partnerData.lastFromMe = true;
-                state.userCache.set(toId, partnerData);
-                renderChatsList();
+                partnerData.username = partnerData.username || partnerUser?.username || ("User " + partnerID.slice(0, 6));
             }
-            
-            if (fromIdStr === state.activeTargetId || (isMe && String(d.to) === state.activeTargetId)) {
-                if (text) {
-                    logMessage(msgIdStr, text, isMe ? "me" : "other", formatTime(d.timestamp || d.created_at || null), "sent", fromUsername, replyToId);
-                    if (!isMe) markAsRead(msgIdStr, fromIdStr);
-                } else if (!isMe) markAsRead(msgIdStr, fromIdStr);
-            } else {
-                if (!isMe && state.ws && state.ws.readyState === WebSocket.OPEN) {
-                    state.ws.send(JSON.stringify({ 
-                        type: "status_update", 
-                        id: msgIdStr, 
-                        to: fromIdStr, 
-                        status: "delivered" 
-                    }));
-                }
+
+            // Update list state before decrypting. A decryption/key error must never
+            // suppress the incoming-message notification or unread badge.
+            partnerData.lastMessage = d;
+            partnerData.lastMessageText = t("encrypted");
+            partnerData.lastTime = Number(d.created_at) || Date.now() / 1000;
+            partnerData.lastFromMe = isMe;
+            state.userCache.set(partnerID, partnerData);
+            renderChatsList();
+
+            let decryptedText = "";
+            try {
+                decryptedText = await window.decryptMessage(d, state.userId) || "";
+            } catch (error) {
+                console.warn("Unable to decrypt incoming message:", msgIdStr, error);
             }
+            const previewText = decryptedText || t("encrypted");
+            partnerData.lastMessageText = previewText;
+            state.userCache.set(partnerID, partnerData);
+            renderChatsList();
+
+            const isCurrentConversation = isMe
+                ? String(d.to) === String(state.activeTargetId || "")
+                : isConversationVisible;
+            if (isCurrentConversation) {
+                logMessage(
+                    msgIdStr,
+                    previewText,
+                    isMe ? "me" : "other",
+                    formatTime(d.created_at || null),
+                    d.status || "sent",
+                    fromUsername,
+                    d.reply_to || null
+                );
+                if (!isMe) markAsRead(msgIdStr, fromIdStr);
+                if (!isMe) hidePeerTyping();
+            } else if (!isMe && state.ws && state.ws.readyState === WebSocket.OPEN) {
+                state.ws.send(JSON.stringify({
+                    type: "status_update",
+                    id: msgIdStr,
+                    to: fromIdStr,
+                    status: "delivered"
+                }));
+            }
+            return;
         }
+
     };
 }
 

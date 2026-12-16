@@ -23,18 +23,32 @@ export function getInitials(username) {
     return clean.substring(0, 2).toUpperCase();
 }
 
-export function createAvatarElement(username, sizeClass = "") {
+function safeAvatarURL(avatarURL) {
+    return typeof avatarURL === "string" && avatarURL.startsWith("/uploads/avatars/")
+        ? "http://localhost:8080" + avatarURL
+        : "";
+}
+
+export function createAvatarElement(username, sizeClass = "", avatarURL = "") {
     const div = document.createElement("div");
     div.className = `avatar ${sizeClass}`.trim();
-    div.style.backgroundColor = hashStringToColor(username);
-    div.textContent = getInitials(username);
+    updateAvatar(div, username, avatarURL);
     return div;
 }
 
-export function updateAvatar(avatarEl, username) {
+export function updateAvatar(avatarEl, username, avatarURL = "") {
     if (!avatarEl) return;
     avatarEl.style.backgroundColor = hashStringToColor(username);
-    avatarEl.textContent = getInitials(username);
+    const imageURL = safeAvatarURL(avatarURL);
+    if (imageURL) {
+        avatarEl.style.backgroundImage = `url("${imageURL}")`;
+        avatarEl.classList.add("has-avatar-photo");
+        avatarEl.textContent = "";
+    } else {
+        avatarEl.style.removeProperty("background-image");
+        avatarEl.classList.remove("has-avatar-photo");
+        avatarEl.textContent = getInitials(username);
+    }
 }
 
 export function xorHexStrings(hex1, hex2) {

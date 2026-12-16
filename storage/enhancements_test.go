@@ -152,3 +152,50 @@ func TestMessageStatusCanOnlyBeUpdatedByRecipient(t *testing.T) {
 		t.Fatalf("read status must not move backwards; got %q", status)
 	}
 }
+
+func TestProfileAvatarURLIsPersistedAndPubliclyReturned(t *testing.T) {
+	store, cleanup := newEnhancementTestStorage(t)
+	defer cleanup()
+
+	const avatarURL = "/uploads/avatars/alice-test.png"
+	if err := store.SetAvatarURL("u1", avatarURL); err != nil {
+		t.Fatalf("SetAvatarURL: %v", err)
+	}
+	got, err := store.GetAvatarURL("u1")
+	if err != nil || got != avatarURL {
+		t.Fatalf("GetAvatarURL = %q, %v; want %q", got, err, avatarURL)
+	}
+
+	profile, err := store.GetProfile("u1")
+	if err != nil {
+		t.Fatalf("GetProfile: %v", err)
+	}
+	if profile.AvatarURL != avatarURL {
+		t.Fatalf("profile avatar_url = %q, want %q", profile.AvatarURL, avatarURL)
+	}
+
+	users, err := store.GetAllUsers()
+	if err != nil {
+		t.Fatalf("GetAllUsers: %v", err)
+	}
+	found := false
+	for _, user := range users {
+		if user.ID == "u1" {
+			found = true
+			if user.AvatarURL != avatarURL {
+				t.Fatalf("user avatar_url = %q, want %q", user.AvatarURL, avatarURL)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("expected user u1 in GetAllUsers")
+	}
+
+	if err := store.SetAvatarURL("u1", ""); err != nil {
+		t.Fatalf("remove avatar URL: %v", err)
+	}
+	got, err = store.GetAvatarURL("u1")
+	if err != nil || got != "" {
+		t.Fatalf("GetAvatarURL after removal = %q, %v; want empty", got, err)
+	}
+}
