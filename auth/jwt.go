@@ -15,9 +15,9 @@ var (
 )
 
 func InitSecret() error {
-	key := os.Getenv("SECRET_KEY")
-	if key == "" {
-		return errors.New("SECRET_KEY is not set")
+	key := strings.TrimSpace(os.Getenv("SECRET_KEY"))
+	if len([]byte(key)) < 32 {
+		return fmt.Errorf("SECRET_KEY must contain at least 32 bytes; generate a strong key with: openssl rand -hex 32")
 	}
 	secretMu.Lock()
 	secret = []byte(key)
