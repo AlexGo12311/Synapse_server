@@ -802,6 +802,7 @@ export function selectUser(targetId, targetName) {
     
     state.activeTargetId = String(targetId);
     state.activeTargetName = targetName;
+    if (window.chatWallpapers?.load) window.chatWallpapers.load();
     const chatTarget = document.getElementById("activeChatTarget");
     
     if (!profileWasOpen && chatTarget.innerText === targetName && getLogDiv().children.length > 0) return;

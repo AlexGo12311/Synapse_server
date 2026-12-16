@@ -2,6 +2,7 @@ import { state, constants } from './state.js';
 import { t } from './i18n.js';
 import { createAvatarElement, formatTime, getLogDiv } from './utils.js';
 import { attachSwipeToMessage } from './swipe.js';
+import { icon } from './icons.js';
 
 // Флаг: идёт ли сейчас загрузка истории группы
 let _isLoadingHistory = false;
@@ -110,7 +111,7 @@ export function renderGroupItem(group) {
     
     const avatar = document.createElement("div");
     avatar.className = "group-avatar";
-    avatar.textContent = "👥";
+    avatar.innerHTML = icon('users');
     
     const content = document.createElement("div");
     content.className = "group-item-content";
@@ -151,8 +152,8 @@ export function renderGroupItem(group) {
             ? group.members.slice(0, 3).map(m => m.username).join(', ')
             : '';
         membersSpan.textContent = memberNames 
-            ? `👥 ${memberNames}${memberCount > 3 ? ` +${memberCount - 3}` : ''}`
-            : `👥 ${memberCount} ${memberCount === 1 ? 'member' : 'members'}`;
+            ? memberNames + (memberCount > 3 ? ' +' + (memberCount - 3) : '')
+            : memberCount + (memberCount === 1 ? ' member' : ' members');
     }
     content.appendChild(membersSpan);
     
@@ -191,6 +192,7 @@ export async function openGroupChat(group) {
     
     state.activeGroupId = group.id;
     state.activeGroupName = group.name;
+    if (window.chatWallpapers?.load) window.chatWallpapers.load();
     
     document.querySelectorAll('.group-item').forEach(el => el.classList.remove('active'));
     const btn = document.getElementById('group-btn-' + group.id);
@@ -225,7 +227,7 @@ export async function openGroupChat(group) {
         chatHeaderAvatar.style.background = '';
         chatHeaderAvatar.style.backgroundColor = '';
         chatHeaderAvatar.style.background = 'linear-gradient(135deg, var(--accent-color), var(--accent-color-hover))';
-        chatHeaderAvatar.textContent = "👥";
+        chatHeaderAvatar.innerHTML = icon('users');
         chatHeaderAvatar.style.cursor = 'default';
         chatHeaderAvatar.onclick = null;
     }
@@ -456,6 +458,15 @@ export function renderGroupMessage(msg) {
         }
     }
     
+    if (msg.forwarded_from) {
+        const forwardedLabel = document.createElement("div");
+        forwardedLabel.className = "forwarded-label";
+        forwardedLabel.textContent = msg.forwarded_from_group
+            ? "Forwarded from " + msg.forwarded_from + " · " + msg.forwarded_from_group
+            : "Forwarded from " + msg.forwarded_from;
+        bubble.appendChild(forwardedLabel);
+    }
+
     const txtSpan = document.createElement("span");
     txtSpan.className = "bubble-text";
     txtSpan.innerText = msg.data;
@@ -480,14 +491,14 @@ export function renderGroupMessage(msg) {
     
     const swipeIcon = document.createElement("span");
     swipeIcon.className = "swipe-reply-icon";
-    swipeIcon.innerHTML = "↩";
+    swipeIcon.innerHTML = icon('reply');
     bubble.appendChild(swipeIcon);
     
     row.appendChild(bubble);
     
     const replyBtn = document.createElement("button");
     replyBtn.className = "reply-btn";
-    replyBtn.innerHTML = "↩";
+    replyBtn.innerHTML = icon('reply');
     replyBtn.onclick = (e) => { 
         e.stopPropagation(); 
         if (window.startReply) {
@@ -495,6 +506,18 @@ export function renderGroupMessage(msg) {
         }
     };
     row.appendChild(replyBtn);
+
+    const forwardBtn = document.createElement("button");
+    forwardBtn.type = "button";
+    forwardBtn.className = "forward-btn";
+    forwardBtn.title = "Forward message";
+    forwardBtn.setAttribute("aria-label", "Forward message");
+    forwardBtn.innerHTML = icon('forward');
+    forwardBtn.onclick = (e) => {
+        e.stopPropagation();
+        openForwardMessage(msg.id);
+    };
+    row.appendChild(forwardBtn);
     
     logDiv.appendChild(row);
     
@@ -561,6 +584,89 @@ export function sendGroupMessage(text, replyTo = null) {
 // ============================================
 // ===== ОБРАБОТКА WEBSOCKET СОБЫТИЙ =====
 // ============================================
+
+
+let _forwardingMessageId = null;
+let _forwardingSourceGroupId = null;
+
+export function openForwardMessage(messageId) {
+    if (!state.activeGroupId) return;
+    const overlay = document.getElementById('forwardMessageOverlay');
+    const list = document.getElementById('forwardGroupList');
+    const status = document.getElementById('forwardStatus');
+    if (!overlay || !list) return;
+
+    _forwardingMessageId = messageId;
+    _forwardingSourceGroupId = state.activeGroupId;
+    list.innerHTML = '';
+    if (status) { status.textContent = ''; status.classList.remove('error'); }
+
+    const destinations = state.groups.filter(group => group.id !== state.activeGroupId);
+    if (destinations.length === 0) {
+        list.textContent = 'You are not a member of any other groups yet.';
+    } else {
+        destinations.forEach(group => {
+            const label = document.createElement('label');
+            label.className = 'forward-group-option';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.name = 'forwardDestination';
+            checkbox.value = group.id;
+            const name = document.createElement('span');
+            name.textContent = group.name;
+            const count = document.createElement('small');
+            count.textContent = (group.members || []).length + ' members';
+            label.append(checkbox, name, count);
+            list.appendChild(label);
+        });
+    }
+    overlay.classList.add('open');
+}
+
+export function closeForwardMessageModal() {
+    document.getElementById('forwardMessageOverlay')?.classList.remove('open');
+    _forwardingMessageId = null;
+    _forwardingSourceGroupId = null;
+}
+
+export async function submitForwardMessage() {
+    if (!_forwardingMessageId || !_forwardingSourceGroupId) return;
+    const targetGroupIDs = Array.from(
+        document.querySelectorAll('input[name="forwardDestination"]:checked')
+    ).map(input => input.value);
+    const status = document.getElementById('forwardStatus');
+    if (targetGroupIDs.length === 0) {
+        if (status) status.textContent = 'Select at least one destination group.';
+        return;
+    }
+
+    try {
+        const response = await fetch('http://localhost:8080/groups/forward', {
+            method: 'POST',
+            headers: {
+                Authorization: 'Bearer ' + state.token,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                source_group_id: _forwardingSourceGroupId,
+                message_id: _forwardingMessageId,
+                target_group_ids: targetGroupIDs
+            })
+        });
+        if (!response.ok) throw new Error(await response.text() || 'Unable to forward message');
+        const result = await response.json();
+        (result.messages || []).forEach(message => handleGroupMessage({
+            ...message,
+            type: 'group_message'
+        }));
+        closeForwardMessageModal();
+    } catch (error) {
+        if (status) {
+            status.textContent = error.message || 'Unable to forward message';
+            status.classList.add('error');
+        }
+    }
+}
 
 export function handleGroupMessage(data) {
     const groupId = data.group_id;
@@ -957,7 +1063,7 @@ function renderGroupInfo(group) {
         
         <div class="group-info-body">
             <div class="group-info-avatar-section">
-                <div class="group-info-avatar">👥</div>
+                <div class="group-info-avatar">${icon("users")}</div>
                 <div class="group-info-name">${escapeHtml(group.name)}</div>
                 <div class="group-info-creator">
                     ${t('created_by') || 'Created by'} <strong>${escapeHtml(creatorName)}</strong>
@@ -1430,6 +1536,13 @@ export function initGroups() {
         });
     }
     
+    const forwardOverlay = document.getElementById('forwardMessageOverlay');
+    if (forwardOverlay) {
+        forwardOverlay.addEventListener('click', event => {
+            if (event.target === forwardOverlay) closeForwardMessageModal();
+        });
+    }
+
     // 🆕 Закрытие модалки переименования
     const renameGroupOverlay = document.getElementById('renameGroupOverlay');
     if (renameGroupOverlay) {
