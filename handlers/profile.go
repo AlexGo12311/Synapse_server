@@ -218,4 +218,55 @@ func (s *Server) broadcastAvatarUpdate(userID, avatarURL string) {
 		}
 	}
 }
+ 
+// ServeAvatarFile serves only UUID-named profile images and requires a valid
+// logged-in session. It does not expose the uploads directory or list files.
+func (s *Server) ServeAvatarFile(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		w.Header().Set("Allow", "GET, HEAD")
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if _, ok := profileUserID(r); !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
 
+	const prefix = "/uploads/avatars/"
+	name := strings.TrimPrefix(r.URL.Path, prefix)
+	if name == r.URL.Path || name == "" || filepath.Base(name) != name {
+		http.NotFound(w, r)
+		return
+	}
+	ext := strings.ToLower(filepath.Ext(name))
+	if ext != ".jpg" && ext != ".jpeg" && ext != ".png" {
+		http.NotFound(w, r)
+		return
+	}
+	if _, err := uuid.Parse(strings.TrimSuffix(name, ext)); err != nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	diskPath := filepath.Join("uploads", "avatars", name)
+	info, err := os.Stat(diskPath)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxAvatarBytes {
+		http.NotFound(w, r)
+		return
+	}
+	file, err := os.Open(diskPath)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer file.Close()
+
+	contentType := "image/jpeg"
+	if ext == ".png" {
+		contentType = "image/png"
+	}
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Cache-Control", "private, max-age=300")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	http.ServeContent(w, r, name, info.ModTime(), file)
+}
