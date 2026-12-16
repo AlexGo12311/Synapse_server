@@ -423,6 +423,11 @@ export function renderGroupMessage(msg) {
     
     const bubble = document.createElement("div");
     bubble.className = "bubble";
+    bubble.addEventListener("dblclick", (event) => {
+        if (event.target.closest(".reply-quote, button")) return;
+        event.preventDefault();
+        window.startReply?.(msg.id);
+    });
     
     if (!isMe) {
         const senderName = document.createElement("div");
