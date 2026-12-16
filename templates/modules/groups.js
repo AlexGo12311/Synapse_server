@@ -425,7 +425,7 @@ export function renderGroupMessage(msg) {
     bubble.className = "bubble";
     bubble.addEventListener("dblclick", (event) => {
         if (event.target.closest(".reply-quote, button")) return;
-        event.preventDefault();
+        // Preserve native text selection and copying while opening the reply preview.
         window.startReply?.(msg.id);
     });
     
