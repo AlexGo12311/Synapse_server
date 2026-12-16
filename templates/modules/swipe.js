@@ -156,6 +156,13 @@ export function attachSwipeToMessage(row) {
     
     row.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
+
+        // Native text selection must win over the desktop mouse-swipe handler.
+        // Do not call preventDefault() or begin a drag when the user presses
+        // inside the message text; this also keeps double-click word selection
+        // and click-drag selection working normally.
+        if (e.target.closest('.bubble-text')) return;
+
         e.preventDefault();
         onStart(e.clientX, e.clientY, e.target);
     });
