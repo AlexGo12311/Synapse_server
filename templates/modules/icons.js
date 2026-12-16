@@ -62,6 +62,7 @@ export function hydrateInterfaceIcons() {
     const replacements = [
         ['#newGroupBtn span', 'users'],
         ['#newChatBtn span', 'plus'],
+        ['#sendBtn .send-btn-icon', 'send'],
         ['.search-icon', 'search'],
         ['.chat-search-btn', 'search'],
         ['.encryption-btn', 'shield'],
