@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Amini — Secure Chat</title>
     
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     
     <!-- 🆕 Leaflet.js для интерактивных карт -->
@@ -134,6 +137,9 @@
                     </div>
                     <div class="settings-version">
                         Amini v1.0 · End-to-End Encrypted
+                    </div>
+                    <div class="settings-attribution">
+                        Uicons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer">Flaticon</a>
                     </div>
                 </div>
             </div>
@@ -399,7 +405,7 @@
 <div class="create-group-overlay" id="createGroupOverlay">
     <div class="create-group-modal">
         <div class="create-group-header">
-            <h3>👥 <span data-i18n="new_group">New Group</span></h3>
+            <h3><span data-i18n="new_group">New Group</span></h3>
             <button class="settings-close" onclick="window.groupsModule.closeCreateGroupModal()">×</button>
         </div>
         <div class="create-group-body">
@@ -429,7 +435,7 @@
 <div class="create-group-overlay" id="addMembersOverlay">
     <div class="create-group-modal">
         <div class="create-group-header">
-            <h3>➕ <span data-i18n="add_members">Add Members</span></h3>
+            <h3><span data-i18n="add_members">Add Members</span></h3>
             <button class="settings-close" onclick="window.groupsModule.closeAddMembersModal()">×</button>
         </div>
         <div class="create-group-body">
@@ -454,7 +460,7 @@
 <div class="create-group-overlay" id="renameGroupOverlay">
     <div class="create-group-modal">
         <div class="create-group-header">
-            <h3>✏️ <span data-i18n="rename_group">Rename Group</span></h3>
+            <h3><span data-i18n="rename_group">Rename Group</span></h3>
             <button class="settings-close" onclick="window.groupsModule.closeRenameModal()">×</button>
         </div>
         <div class="create-group-body">
