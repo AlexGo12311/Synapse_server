@@ -1183,8 +1183,8 @@ body.dark-theme .warning-text {
     transition: opacity 0.2s;
     position: relative;
     cursor: default;
-    user-select: none;
-    -webkit-user-select: none;
+    user-select: text;
+    -webkit-user-select: text;
     overflow: visible;
 }
 
@@ -5326,12 +5326,20 @@ body.dark-theme #chatHeader.chat-header {
     }
 }
 
-/* Message text remains selectable/copyable even though message rows suppress
-   accidental selection while dragging the chat or using swipe-to-reply. */
+/* Keep native mouse selection enabled throughout message bubbles.
+   Touch swipe-to-reply is handled separately by swipe.js. */
+.message-row,
 .message-row .bubble,
-.message-row .bubble-text {
-    -webkit-user-select: text;
-    user-select: text;
+.message-row .bubble * {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+}
+.message-row .msg-meta,
+.message-row .reply-btn,
+.message-row .forward-btn,
+.message-row .swipe-reply-icon {
+    -webkit-user-select: none !important;
+    user-select: none !important;
 }
 .message-row .bubble-text {
     -webkit-touch-callout: default;
