@@ -5283,3 +5283,18 @@ body.dark-theme #chatHeader.chat-header {
     border-bottom-color: rgba(255, 255, 255, .12);
     box-shadow: 0 6px 20px rgba(0, 0, 0, .26);
 }
+
+
+/* Plain solid chat header: no glass, blur, transparency, or shadows. */
+#chatHeader.chat-header {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-bottom: 1px solid var(--surface-border);
+}
+body.dark-theme #chatHeader.chat-header {
+    background: #171b22;
+    border-bottom-color: rgba(255, 255, 255, .10);
+    box-shadow: none;
+}
