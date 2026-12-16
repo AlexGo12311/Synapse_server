@@ -23,7 +23,7 @@ export async function register() {
     authErrorDiv.innerText = "";
     if (!u || !p) { authErrorDiv.innerText = t('fill_fields'); return; }
     try {
-        const res = await fetch("http://localhost:8080/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: u, password: p }) });
+        const res = await fetch("/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: u, password: p }) });
         if (!res.ok) { authErrorDiv.innerText = await res.text(); return; }
         await login();
     } catch (err) { authErrorDiv.innerText = t('server_error'); }
@@ -36,7 +36,7 @@ export async function login() {
     authErrorDiv.innerText = "";
     if (!u || !p) { authErrorDiv.innerText = t('fill_fields'); return; }
     try {
-        const res = await fetch("http://localhost:8080/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: u, password: p }) });
+        const res = await fetch("/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: u, password: p }) });
         if (!res.ok) { authErrorDiv.innerText = await res.text(); return; }
         const data = await res.json();
         state.token = data.token;
@@ -115,7 +115,7 @@ export async function initApp() {
         state.token = savedToken;
         state.userId = String(savedUserId);
         try {
-            const res = await fetch("http://localhost:8080/users", { headers: { "Authorization": "Bearer " + state.token } });
+            const res = await fetch("/users", { headers: { "Authorization": "Bearer " + state.token } });
             if (res.ok) {
                 enterChat(savedUsername);
                 const keyStatus = await window.initRSA(state.userId);
