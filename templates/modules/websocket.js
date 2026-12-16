@@ -20,7 +20,8 @@ import {
 export function initWebSocket() {
     if (state.ws && (state.ws.readyState === WebSocket.CONNECTING || state.ws.readyState === WebSocket.OPEN)) return;
     if (state.wsReconnectAttempts === 0) updateConnectionStatus('connecting');
-    state.ws = new WebSocket(`ws://localhost:8080/ws?token=${state.token}`);
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    state.ws = new WebSocket(`${wsProtocol}//${window.location.host}/ws?token=${encodeURIComponent(state.token)}`);
     
     state.ws.onopen = async () => {
         state.wsReconnectAttempts = 0;
