@@ -4812,3 +4812,149 @@ body.dark-theme .input-area {
         bottom: calc(max(10px, env(safe-area-inset-bottom)) + 52px);
     }
 }
+
+
+/* Full-bleed glass header and composer: both bars span the complete chat pane. */
+#chatHeader.chat-header {
+    width: 100%;
+    min-height: 62px;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    padding: 10px 20px;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--surface-border) 72%, transparent);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--surface-container) 72%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    backdrop-filter: blur(28px) saturate(165%);
+    box-shadow: 0 7px 24px rgba(15, 23, 42, .10);
+    z-index: 40;
+}
+#chatHeader .chat-header-info {
+    min-width: 0;
+    justify-content: center;
+    gap: 0;
+}
+#chatHeader .chat-header-label {
+    display: none !important;
+}
+#chatHeader .chat-header-name {
+    display: block;
+    margin: 0;
+    line-height: 1.25;
+    font-size: 16px;
+    font-weight: 700;
+}
+#chatHeader .typing-indicator {
+    margin-top: 2px;
+}
+
+/* Full width, matching the header width at every viewport size. */
+#inputArea.input-area {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    min-height: 56px;
+    box-sizing: border-box;
+    transform: none;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--surface-border) 74%, transparent);
+    border-radius: 0;
+    padding: 7px 20px max(7px, env(safe-area-inset-bottom));
+    gap: 9px;
+    background: color-mix(in srgb, var(--surface-container) 70%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    backdrop-filter: blur(28px) saturate(165%);
+    box-shadow: 0 -8px 26px rgba(15, 23, 42, .10);
+    z-index: 40;
+}
+#inputArea #messageInput {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+}
+#log {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
+/* Reply preview and cancel control share one continuous glass surface. */
+#replyPreview {
+    left: 0;
+    right: 0;
+    bottom: calc(56px + 6px + env(safe-area-inset-bottom));
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    transform: none;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--surface-border) 70%, transparent);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--surface-container) 74%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    backdrop-filter: blur(28px) saturate(165%);
+    box-shadow: 0 -6px 22px rgba(15, 23, 42, .08);
+    z-index: 39;
+}
+#replyPreview .reply-preview-content {
+    min-width: 0;
+    flex: 1 1 auto;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: none;
+}
+#replyPreview .reply-preview-close {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--surface-border) 82%, transparent);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent-color) 9%, var(--surface-container));
+    color: var(--secondary-text);
+    flex: 0 0 32px;
+}
+#replyPreview .reply-preview-close:hover {
+    background: color-mix(in srgb, var(--accent-color) 18%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--accent-color) 28%, var(--surface-border));
+    color: var(--accent-color);
+}
+body.dark-theme #chatHeader.chat-header {
+    background: color-mix(in srgb, var(--surface-container) 76%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--surface-border) 82%, transparent);
+    box-shadow: 0 7px 24px rgba(0, 0, 0, .22);
+}
+body.dark-theme #inputArea.input-area {
+    background: color-mix(in srgb, var(--surface-container) 74%, transparent);
+    border-top-color: color-mix(in srgb, var(--surface-border) 82%, transparent);
+    box-shadow: 0 -8px 26px rgba(0, 0, 0, .24);
+}
+body.dark-theme #replyPreview {
+    background: color-mix(in srgb, var(--surface-container) 78%, transparent);
+    border-top-color: color-mix(in srgb, var(--surface-border) 82%, transparent);
+    box-shadow: 0 -6px 22px rgba(0, 0, 0, .20);
+}
+body.dark-theme #replyPreview .reply-preview-close {
+    background: color-mix(in srgb, var(--accent-color) 15%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--surface-border) 90%, transparent);
+}
+@media (max-width: 640px) {
+    #chatHeader.chat-header {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+    #inputArea.input-area {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+    #replyPreview {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+}
