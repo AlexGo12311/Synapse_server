@@ -89,7 +89,8 @@ func TestAuthHandlersRejectOversizedAndNonPostRequests(t *testing.T) {
 		t.Fatalf("GET /register status = %d, want %d", getResponse.Code, http.StatusMethodNotAllowed)
 	}
 
-	largeBody := bytes.NewReader(bytes.Repeat([]byte("x"), (8<<10)+1))
+	largePayload := `{"username":"` + strings.Repeat("x", 9<<10) + `","password":"test"}`
+	largeBody := bytes.NewReader([]byte(largePayload))
 	largeRequest := httptest.NewRequest(http.MethodPost, "/login", largeBody)
 	largeResponse := httptest.NewRecorder()
 	server.Login(largeResponse, largeRequest)
