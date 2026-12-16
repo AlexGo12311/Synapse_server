@@ -156,9 +156,9 @@ export function logMessage(id, text, type, timeStr = "", status = "sent", userna
         const bubble = document.createElement("div");
         bubble.className = "bubble";
         bubble.addEventListener("dblclick", (event) => {
-            if (event.target.closest(".reply-quote, button")) return;
-            // Keep the browser's native text selection so the message can
-            // still be copied with the usual keyboard shortcut or context menu.
+            // Reply only when the empty bubble surface itself was double-clicked.
+            // Text, quotes, sender labels and message metadata keep native selection.
+            if (event.target !== bubble) return;
             startReply(id);
         });
         if (replyToId) { const quote = renderReplyQuote(replyToId); if (quote) bubble.appendChild(quote); }
