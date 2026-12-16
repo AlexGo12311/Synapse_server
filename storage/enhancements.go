@@ -183,18 +183,23 @@ func (s *Storage) ForwardGroupMessage(userID, sourceGroupID, messageID string, t
 
 // UpdateMessageStatusByReceiver prevents a client from changing another user's
 // message status by guessing or supplying an unrelated message ID.
-func (s *Storage) UpdateMessageStatusByReceiver(messageID, receiverID, status string) error {
+func (s *Storage) UpdateMessageStatusByReceiver(messageID, receiverID, senderID, status string) (bool, error) {
 	if status != "delivered" && status != "read" {
-		return fmt.Errorf("unsupported message status")
+		return false, fmt.Errorf("unsupported message status")
 	}
-	_, err := s.db.DB.Exec(`
+	result, err := s.db.DB.Exec(`
 		UPDATE messages
 		SET status = CASE
 			WHEN status = 'read' THEN 'read'
 			WHEN ? = 'read' THEN 'read'
 			ELSE 'delivered'
 		END
-		WHERE id = ? AND receiver = ? AND (group_id = '' OR group_id IS NULL)
-	`, status, messageID, receiverID)
-	return err
+		WHERE id = ? AND receiver = ? AND sender = ?
+		  AND (group_id = '' OR group_id IS NULL)
+	`, status, messageID, receiverID, senderID)
+	if err != nil {
+		return false, err
+	}
+	affected, err := result.RowsAffected()
+	return affected > 0, err
 }

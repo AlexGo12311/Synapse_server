@@ -125,8 +125,11 @@ func TestMessageStatusCanOnlyBeUpdatedByRecipient(t *testing.T) {
 	`)
 	if err != nil { t.Fatal(err) }
 
-	if err := store.UpdateMessageStatusByReceiver("private-message", "u3", "read"); err != nil {
-		t.Fatal(err)
+	if updated, err := store.UpdateMessageStatusByReceiver("private-message", "u3", "u1", "read"); err != nil || updated {
+		t.Fatalf("unrelated recipient must not update message: updated=%v err=%v", updated, err)
+	}
+	if updated, err := store.UpdateMessageStatusByReceiver("private-message", "u2", "u3", "read"); err != nil || updated {
+		t.Fatalf("a recipient must not spoof another sender: updated=%v err=%v", updated, err)
 	}
 	var status string
 	if err := store.db.DB.QueryRow("SELECT status FROM messages WHERE id = 'private-message'").Scan(&status); err != nil {
@@ -136,11 +139,11 @@ func TestMessageStatusCanOnlyBeUpdatedByRecipient(t *testing.T) {
 		t.Fatalf("unrelated user must not update message status; got %q", status)
 	}
 
-	if err := store.UpdateMessageStatusByReceiver("private-message", "u2", "read"); err != nil {
-		t.Fatal(err)
+	if updated, err := store.UpdateMessageStatusByReceiver("private-message", "u2", "u1", "read"); err != nil || !updated {
+		t.Fatalf("message recipient should be able to mark as read: updated=%v err=%v", updated, err)
 	}
-	if err := store.UpdateMessageStatusByReceiver("private-message", "u2", "delivered"); err != nil {
-		t.Fatal(err)
+	if updated, err := store.UpdateMessageStatusByReceiver("private-message", "u2", "u1", "delivered"); err != nil || !updated {
+		t.Fatalf("same recipient should be able to confirm delivery without downgrading read: updated=%v err=%v", updated, err)
 	}
 	if err := store.db.DB.QueryRow("SELECT status FROM messages WHERE id = 'private-message'").Scan(&status); err != nil {
 		t.Fatal(err)

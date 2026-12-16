@@ -19,7 +19,7 @@ import (
 
 func checkWebSocketOrigin(r *http.Request) bool {
 	origin := r.Header.Get("Origin")
-	if origin == "" || origin == "null" {
+	if origin == "" {
 		return true // native clients and the bundled file:// client
 	}
 	parsed, err := url.Parse(origin)
@@ -305,11 +305,18 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			msgID, okID := raw["id"].(string)
 			status, okStatus := raw["status"].(string)
 
-			if okID && okStatus {
-				// A recipient may update only messages addressed to their own account.
-				if err := s.store.UpdateMessageStatusByReceiver(msgID, userID, status); err != nil {
-					log.Printf("Rejected status update for msg %s from %s: %v", msgID, userID, err)
-				}
+			if !okID || !okStatus || target == "" {
+				continue
+			}
+			// A receipt is accepted only from the actual recipient and is routed only
+			// to the stored sender; clients cannot spoof a third-party status event.
+			updated, err := s.store.UpdateMessageStatusByReceiver(msgID, userID, target, status)
+			if err != nil {
+				log.Printf("Rejected status update for msg %s from %s: %v", msgID, userID, err)
+				continue
+			}
+			if !updated {
+				continue
 			}
 
 			s.hub.Mutex.Lock()
