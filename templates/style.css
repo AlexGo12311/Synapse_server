@@ -5298,3 +5298,30 @@ body.dark-theme #chatHeader.chat-header {
     border-bottom-color: rgba(255, 255, 255, .10);
     box-shadow: none;
 }
+
+/* Keep long messages inside the chat pane and wrap both normal words and
+   unbroken strings instead of letting a flex item widen the conversation. */
+.message-row {
+    min-width: 0;
+}
+.message-row .bubble {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 60%;
+    max-width: min(60%, 720px);
+    flex: 0 1 auto;
+}
+.bubble-text {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+@media (max-width: 640px) {
+    .message-row .bubble {
+        max-width: 88%;
+        max-width: min(88%, 560px);
+    }
+}
