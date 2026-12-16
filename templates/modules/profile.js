@@ -1,6 +1,6 @@
 import { state } from './state.js';
 import { t } from './i18n.js';
-import { hashStringToColor, getInitials } from './utils.js';
+import { updateAvatar } from './utils.js';
 import { updateUserAvatar } from './ui.js';
 
 const chatElements = ['chatHeader', 'log', 'inputArea', 'chatSearchPanel', 'replyPreview'];
@@ -41,17 +41,7 @@ function formatBirthday(dateStr) {
 
 function renderProfileAvatar(element, username, avatarURL) {
     if (!element) return;
-    element.style.backgroundColor = hashStringToColor(username);
-    const validURL = typeof avatarURL === "string" && avatarURL.startsWith("/uploads/avatars/");
-    if (validURL) {
-        element.style.backgroundImage = 'url("http://localhost:8080' + avatarURL + '")';
-        element.classList.add("has-avatar-photo");
-        element.textContent = "";
-    } else {
-        element.style.removeProperty("background-image");
-        element.classList.remove("has-avatar-photo");
-        element.textContent = getInitials(username);
-    }
+    updateAvatar(element, username, avatarURL || "");
 }
 
 function showHeroOrPlain(hasColor, username, isOnline, statusText, avatarURL = "") {
@@ -372,7 +362,7 @@ export async function openProfile(userId) {
     if (!profileView) return;
     
     try {
-        const res = await fetch(`http://localhost:8080/profile?user_id=${userId}`, {
+        const res = await fetch(`/profile?user_id=${userId}`, {
             headers: { "Authorization": "Bearer " + state.token }
         });
         
@@ -562,7 +552,7 @@ export async function saveProfile() {
     const finalLon = location ? pendingLongitude : 0;
     
     try {
-        const res = await fetch('http://localhost:8080/profile/update', {
+        const res = await fetch('/profile/update', {
             method: 'POST',
             headers: {
                 "Authorization": "Bearer " + state.token,
@@ -600,7 +590,7 @@ async function uploadMyAvatar(file) {
     const form = new FormData();
     form.append('avatar', file);
     try {
-        const response = await fetch('http://localhost:8080/profile/avatar', {
+        const response = await fetch('/profile/avatar', {
             method: 'POST',
             headers: { Authorization: 'Bearer ' + state.token },
             body: form
@@ -619,7 +609,7 @@ async function uploadMyAvatar(file) {
 
 async function removeMyAvatar() {
     try {
-        const response = await fetch('http://localhost:8080/profile/avatar', {
+        const response = await fetch('/profile/avatar', {
             method: 'DELETE',
             headers: { Authorization: 'Bearer ' + state.token }
         });
