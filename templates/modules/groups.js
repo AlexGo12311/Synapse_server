@@ -424,8 +424,9 @@ export function renderGroupMessage(msg) {
     const bubble = document.createElement("div");
     bubble.className = "bubble";
     bubble.addEventListener("dblclick", (event) => {
-        if (event.target.closest(".reply-quote, button")) return;
-        // Preserve native text selection and copying while opening the reply preview.
+        // Reply only on the unused background/padding of the bubble.
+        // Text and nested content remain freely selectable and copyable.
+        if (event.target !== bubble) return;
         window.startReply?.(msg.id);
     });
     
