@@ -1,6 +1,7 @@
 package httpguard
 
 import (
+	"fmt"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -58,5 +59,15 @@ func TestCloudflareHeadersTrustedOnlyFromLoopback(t *testing.T) {
 	}
 	if got := RequestHost(r); got != "origin.local" {
 		t.Fatalf("untrusted forwarded host changed request host: got %q", got)
+	}
+}
+
+func TestRateLimiterBucketCountIsBounded(t *testing.T) {
+	limiter := NewRateLimiter(1, time.Hour)
+	for i := 0; i < 5000; i++ {
+		limiter.Allow(fmt.Sprintf("client-%d", i))
+	}
+	if got := len(limiter.buckets); got > 4096 {
+		t.Fatalf("rate limiter retained %d buckets, want at most 4096", got)
 	}
 }
