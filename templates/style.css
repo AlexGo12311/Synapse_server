@@ -3850,3 +3850,6 @@ body.dark-theme .profile-map-edit .leaflet-marker-icon {
         transition-duration: .01ms !important;
     }
 }
+
+/* Group messages use the same reply affordance as personal conversations. */
+.message-row.group-other .reply-btn { right: 16px; }

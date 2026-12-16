@@ -20,14 +20,16 @@ import (
 func checkWebSocketOrigin(r *http.Request) bool {
 	origin := r.Header.Get("Origin")
 	if origin == "" {
-		return true // native clients and the bundled file:// client
+		return true // native clients without an Origin header
 	}
-	parsed, err := url.Parse(origin)
-	if err != nil || parsed.Host == "" {
-		return false
-	}
-	if strings.EqualFold(parsed.Host, r.Host) {
-		return true
+	if origin != "null" {
+		parsed, err := url.Parse(origin)
+		if err != nil || parsed.Host == "" {
+			return false
+		}
+		if strings.EqualFold(parsed.Host, r.Host) {
+			return true
+		}
 	}
 	allowedRaw := strings.TrimSpace(os.Getenv("CORS_ALLOWED_ORIGINS"))
 	if allowedRaw == "" {
