@@ -132,13 +132,26 @@ func (l *RateLimiter) Allow(key string) (bool, time.Duration) {
 	entry.count++
 	l.buckets[key] = entry
 
-	// Prune expired keys periodically by size so random client addresses
-	// cannot grow this in-memory table without bound.
-	if len(l.buckets) > 4096 {
+	// Keep memory bounded even if an attacker sends requests from many
+	// distinct addresses. Expired keys are pruned first; if all entries are
+	// fresh, evict the oldest window to enforce the hard cap.
+	const maxBuckets = 4096
+	if len(l.buckets) > maxBuckets {
 		for bucketKey, bucket := range l.buckets {
 			if now.Sub(bucket.start) >= l.window {
 				delete(l.buckets, bucketKey)
 			}
+		}
+		if len(l.buckets) > maxBuckets {
+			var oldestKey string
+			var oldestStart time.Time
+			for bucketKey, bucket := range l.buckets {
+				if oldestKey == "" || bucket.start.Before(oldestStart) {
+					oldestKey = bucketKey
+					oldestStart = bucket.start
+				}
+			}
+			delete(l.buckets, oldestKey)
 		}
 	}
 	return true, 0
