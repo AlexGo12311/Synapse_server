@@ -3,6 +3,7 @@ package handlers
 import (
 	"Synapse_server/auth"
 	"encoding/json"
+	"io"
 	"errors"
 	"net/http"
 
@@ -22,14 +23,18 @@ func decodeCredentials(w http.ResponseWriter, r *http.Request) (credentialsReque
 		return input, false
 	}
 
-	r.Body = http.MaxBytesReader(w, r.Body, 8<<10)
-	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8<<10))
+	if err != nil {
 		var maxBytesError *http.MaxBytesError
 		if errors.As(err, &maxBytesError) {
 			http.Error(w, "Request body too large", http.StatusRequestEntityTooLarge)
 		} else {
 			http.Error(w, "Invalid request", http.StatusBadRequest)
 		}
+		return input, false
+	}
+	if err := json.Unmarshal(body, &input); err != nil {
+		http.Error(w, "Invalid request", http.StatusBadRequest)
 		return input, false
 	}
 	if input.Username == "" || input.Password == "" {
