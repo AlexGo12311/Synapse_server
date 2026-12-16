@@ -192,7 +192,13 @@ export function logMessage(id, text, type, timeStr = "", status = "sent", userna
         row.className = "system-row key-exchange";
         const sysBox = document.createElement("div");
         sysBox.className = "system-box";
+        const lockIcon = document.createElement("span");
+        lockIcon.className = "key-exchange-icon";
+        lockIcon.setAttribute("aria-hidden", "true");
+        lockIcon.innerHTML = icon("lock");
+        sysBox.appendChild(lockIcon);
         const mainText = document.createElement("span");
+        mainText.className = "key-exchange-title";
         mainText.textContent = text;
         sysBox.appendChild(mainText);
         if (username) {
@@ -803,6 +809,16 @@ export function updateChatAreaVisibility() {
 // 🆕 ИСПРАВЛЕНО: убран syncGroupCounters из selectUser
 export function selectUser(targetId, targetName) {
     let profileWasOpen = false;
+    const groupInfoView = document.getElementById('groupInfoView');
+    const groupInfoWasOpen = Boolean(groupInfoView);
+    if (groupInfoWasOpen) {
+        if (window.groupsModule?.closeGroupInfo) {
+            window.groupsModule.closeGroupInfo();
+        } else {
+            groupInfoView.remove();
+        }
+    }
+
     const profileView = document.getElementById('profileView');
     if (profileView && profileView.style.display === 'flex') {
         profileView.style.display = 'none';
@@ -824,7 +840,7 @@ export function selectUser(targetId, targetName) {
     if (window.chatWallpapers?.load) window.chatWallpapers.load();
     const chatTarget = document.getElementById("activeChatTarget");
     
-    if (!profileWasOpen && chatTarget.innerText === targetName && getLogDiv().children.length > 0) return;
+    if (!profileWasOpen && !groupInfoWasOpen && chatTarget.innerText === targetName && getLogDiv().children.length > 0) return;
     
     chatTarget.innerText = targetName;
     if (messageInput) messageInput.disabled = false;
