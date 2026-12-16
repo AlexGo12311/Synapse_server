@@ -4401,3 +4401,171 @@ body.dark-theme .theme-card {
 body.dark-theme .theme-card:hover {
     box-shadow: 0 8px 20px rgba(0, 0, 0, .28);
 }
+
+
+/* Soft pastel accent for the account controls and navigation.
+   Mixes with the current theme accent, so every palette stays consistent. */
+.sidebar-user-header {
+    background: color-mix(in srgb, var(--accent-color) 6%, var(--surface-container));
+    border-bottom-color: color-mix(in srgb, var(--accent-color) 13%, var(--surface-border));
+}
+.new-chat-btn,
+.new-group-btn,
+body.dark-theme .new-chat-btn,
+body.dark-theme .new-group-btn {
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 14%, var(--surface-container));
+    border: 1px solid color-mix(in srgb, var(--accent-color) 22%, var(--surface-border));
+    box-shadow: none;
+}
+.new-chat-btn:hover,
+.new-group-btn:hover,
+body.dark-theme .new-chat-btn:hover,
+body.dark-theme .new-group-btn:hover {
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 22%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--accent-color) 34%, var(--surface-border));
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-color) 12%, transparent);
+}
+.tabbar {
+    background: color-mix(in srgb, var(--accent-color) 5%, var(--surface-container));
+    border-top-color: color-mix(in srgb, var(--accent-color) 13%, var(--surface-border));
+}
+.tab-btn.active,
+body.dark-theme .tab-btn.active {
+    background: color-mix(in srgb, var(--accent-color) 14%, var(--surface-container));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 12%, transparent);
+}
+.tab-btn:hover {
+    background: color-mix(in srgb, var(--accent-color) 9%, var(--surface-container));
+}
+body.dark-theme .sidebar-user-header {
+    background: color-mix(in srgb, var(--accent-color) 11%, var(--surface-container));
+    border-bottom-color: color-mix(in srgb, var(--accent-color) 20%, var(--surface-border));
+}
+body.dark-theme .tabbar {
+    background: color-mix(in srgb, var(--accent-color) 8%, var(--surface-container));
+    border-top-color: color-mix(in srgb, var(--accent-color) 18%, var(--surface-border));
+}
+body.dark-theme .tab-btn.active {
+    background: color-mix(in srgb, var(--accent-color) 19%, var(--surface-container));
+}
+
+/* Compact floating message composer, detached from the chat window edges. */
+#log {
+    padding-bottom: calc(126px + env(safe-area-inset-bottom));
+}
+.input-area {
+    position: absolute;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(900px, calc(100% - 48px));
+    box-sizing: border-box;
+    min-height: 58px;
+    margin: 0;
+    padding: 7px 8px 7px 14px;
+    gap: 8px;
+    border: 1px solid var(--glass-border);
+    border-radius: 30px;
+    background: color-mix(in srgb, var(--surface-container) 88%, transparent);
+    box-shadow: 0 12px 34px rgba(15, 23, 42, .16);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+    z-index: 30;
+}
+.input-area input,
+body.dark-theme .input-area input {
+    min-width: 0;
+    height: 42px;
+    box-sizing: border-box;
+    padding: 9px 13px;
+    border: 1px solid transparent;
+    border-radius: 22px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 14px;
+}
+.input-area input:focus,
+body.dark-theme .input-area input:focus {
+    border-color: color-mix(in srgb, var(--accent-color) 32%, transparent);
+    background: color-mix(in srgb, var(--surface-input) 70%, transparent);
+    box-shadow: none;
+}
+.input-area #sendBtn {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    background: var(--accent-color);
+    color: #fff;
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--accent-color) 24%, transparent);
+}
+.input-area #sendBtn .send-btn-icon {
+    width: 19px;
+    height: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.input-area #sendBtn .send-btn-icon .ui-icon {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    fill: none;
+}
+.input-area #sendBtn:hover:not(:disabled) {
+    background: var(--accent-color-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--accent-color) 30%, transparent);
+}
+.input-area #sendBtn:disabled {
+    opacity: .48;
+    box-shadow: none;
+}
+#replyPreview {
+    position: absolute;
+    left: 50%;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 66px);
+    transform: translateX(-50%);
+    width: min(900px, calc(100% - 48px));
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    z-index: 29;
+}
+#replyPreview .reply-preview-content {
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .10);
+}
+body.dark-theme .input-area {
+    background: color-mix(in srgb, var(--surface-container) 92%, transparent);
+    border-color: color-mix(in srgb, var(--surface-border) 82%, transparent);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, .28);
+}
+body.dark-theme #replyPreview .reply-preview-content {
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .24);
+}
+@media (max-width: 640px) {
+    .input-area {
+        width: calc(100% - 24px);
+        bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    #replyPreview {
+        width: calc(100% - 24px);
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + 66px);
+    }
+    #log {
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-bottom: calc(122px + env(safe-area-inset-bottom));
+    }
+}
