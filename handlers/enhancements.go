@@ -258,3 +258,68 @@ func writeEnhancementJSON(w http.ResponseWriter, status int, value any) {
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(value)
 }
+
+// ChatWallpaperImage returns the current user's selected wallpaper only after
+// verifying both chat membership and the exact file stored for that chat.
+func (s *Server) ChatWallpaperImage(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		w.Header().Set("Allow", "GET, HEAD")
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	userID, ok := enhancementUserID(r)
+	if !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+	chatID := strings.TrimSpace(r.URL.Query().Get("chat_id"))
+	if chatID == "" {
+		http.Error(w, "chat_id required", http.StatusBadRequest)
+		return
+	}
+	if !s.checkChatWallpaperAccess(w, userID, chatID) {
+		return
+	}
+
+	publicPath, err := s.store.GetChatWallpaper(userID, chatID)
+	if err != nil || !strings.HasPrefix(publicPath, "/uploads/chat-wallpapers/") {
+		http.NotFound(w, r)
+		return
+	}
+	name := strings.TrimPrefix(publicPath, "/uploads/chat-wallpapers/")
+	if name == "" || filepath.Base(name) != name {
+		http.NotFound(w, r)
+		return
+	}
+	ext := strings.ToLower(filepath.Ext(name))
+	if ext != ".jpg" && ext != ".jpeg" && ext != ".png" {
+		http.NotFound(w, r)
+		return
+	}
+	if _, err := uuid.Parse(strings.TrimSuffix(name, ext)); err != nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	diskPath := filepath.Join("uploads", "chat-wallpapers", name)
+	info, err := os.Stat(diskPath)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxWallpaperBytes {
+		http.NotFound(w, r)
+		return
+	}
+	file, err := os.Open(diskPath)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer file.Close()
+
+	contentType := "image/jpeg"
+	if ext == ".png" {
+		contentType = "image/png"
+	}
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Cache-Control", "private, no-store")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	http.ServeContent(w, r, name, info.ModTime(), file)
+}
