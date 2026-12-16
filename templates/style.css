@@ -1,5 +1,5 @@
 body { 
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
     margin: 0; 
     padding: 0;
     background: var(--surface-main, #f0f2f5); 
@@ -13,19 +13,19 @@ body {
 :root {
     --accent-color: #007bff;
     --accent-color-hover: #0056b3;
-    --chat-bg: #e5ddd5;
-    --bubble-me: #d9fdd3;
+    --chat-bg: #f7faff;
+    --bubble-me: #eaf3ff;
     --bubble-other: #ffffff;
     --text-color: #111b21;
     --secondary-text: #667781;
     
-    --surface-main: #f0f2f5;
+    --surface-main: #ffffff;
     --surface-container: #ffffff;
-    --surface-header: #f8f9fa;
+    --surface-header: #ffffff;
     --surface-input: #ffffff;
-    --surface-hover: #f8f9fa;
+    --surface-hover: #f6f9fd;
     --surface-elevated: #ffffff;
-    --surface-border: #e0e0e0;
+    --surface-border: #edf1f6;
     
     --sidebar-bg: var(--surface-container);
     --border-color: var(--surface-border);
@@ -4019,4 +4019,112 @@ body.dark-theme .profile-map-edit .leaflet-marker-icon {
     background-color: color-mix(in srgb, var(--surface-container) 86%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(145%);
     backdrop-filter: blur(20px) saturate(145%);
+}
+
+
+/* Amini light refresh: crisp white surfaces, balanced navigation, and Manrope. */
+body, button, input, textarea, select {
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+body:not(.dark-theme) {
+    background: #ffffff;
+}
+body:not(.dark-theme) #chatScreen,
+body:not(.dark-theme) .sidebar,
+body:not(.dark-theme) .chat-area,
+body:not(.dark-theme) .sidebar-content,
+body:not(.dark-theme) .tab-pane,
+body:not(.dark-theme) .settings-inline,
+body:not(.dark-theme) .chat-header,
+body:not(.dark-theme) .input-area,
+body:not(.dark-theme) .new-chat-modal,
+body:not(.dark-theme) .create-group-modal {
+    background-color: #ffffff;
+}
+body:not(.dark-theme) .tabbar {
+    background: #ffffff;
+    border-top-color: #edf1f6;
+    box-shadow: 0 -5px 18px rgba(28, 54, 91, .035);
+}
+body:not(.dark-theme) .sidebar {
+    border-right-color: #edf1f6;
+}
+.tabbar {
+    align-items: stretch;
+    padding: 7px 8px max(8px, env(safe-area-inset-bottom));
+    gap: 6px;
+}
+.tab-btn {
+    min-height: 58px;
+    gap: 5px;
+    padding: 8px 5px;
+    border-radius: 14px;
+    color: #78889a;
+}
+.tab-btn.active {
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 7%, #ffffff);
+}
+.tab-btn.active::after {
+    width: 20px;
+    height: 3px;
+    top: 0;
+    border-radius: 0 0 4px 4px;
+}
+.tab-icon {
+    width: 26px;
+    height: 26px;
+}
+.tab-icon .ui-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+}
+.tab-label {
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0;
+}
+.new-group-btn .ui-icon {
+    width: 18px;
+    height: 18px;
+}
+.ui-icon-prefix {
+    width: 21px;
+    height: 21px;
+    margin-right: 9px;
+    color: var(--accent-color);
+}
+.ui-icon-prefix .ui-icon {
+    width: 21px;
+    height: 21px;
+}
+.create-group-header h3,
+.new-chat-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Manrope", sans-serif;
+    font-weight: 700;
+}
+.settings-attribution {
+    margin: -8px 0 4px;
+    padding: 0 12px 12px;
+    text-align: center;
+    color: #9aa8b7;
+    font-size: 10px;
+    letter-spacing: .01em;
+}
+.settings-attribution a {
+    color: #7f91a5;
+    text-decoration: underline;
+    text-decoration-color: #cbd5e1;
+    text-underline-offset: 2px;
+}
+.settings-attribution a:hover {
+    color: var(--accent-color);
 }
