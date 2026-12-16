@@ -413,7 +413,7 @@ if (typeof window !== 'undefined') {
 
 export async function loadAllUsers() {
     try {
-        const res = await fetch("http://localhost:8080/users", { headers: { "Authorization": "Bearer " + state.token } });
+        const res = await fetch("/users", { headers: { "Authorization": "Bearer " + state.token } });
         const users = await res.json();
         if (!users || users.length === 0) return;
         state.allUsersList = users;
@@ -451,7 +451,7 @@ export function updateUserPreview(uid) {
 
 export async function loadLastMessages() {
     try {
-        const res = await fetch("http://localhost:8080/last-messages", { headers: { "Authorization": "Bearer " + state.token } });
+        const res = await fetch("/last-messages", { headers: { "Authorization": "Bearer " + state.token } });
         if (!res.ok) return;
         const messages = await res.json();
         if (!Array.isArray(messages)) return;
@@ -497,7 +497,7 @@ export async function loadLastMessages() {
 
 export async function loadUnreadCountsFromServer() {
     try {
-        const res = await fetch("http://localhost:8080/unread-counts", { 
+        const res = await fetch("/unread-counts", { 
             headers: { "Authorization": "Bearer " + state.token } 
         });
         if (!res.ok) return;
@@ -895,7 +895,7 @@ export function selectUser(targetId, targetName) {
 
 export async function loadHistory(target) {
     try {
-        const res = await fetch(`http://localhost:8080/history?to=${target}`, { headers: { "Authorization": "Bearer " + state.token } });
+        const res = await fetch(`/history?to=${target}`, { headers: { "Authorization": "Bearer " + state.token } });
         const messages = await res.json();
         if (!messages) return;
         for (let m of messages) {
