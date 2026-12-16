@@ -4238,84 +4238,115 @@ body.dark-theme .chat-search-nav {
     color: var(--secondary-text);
 }
 
-/* Keep navigation and the account header neutral; the chosen accent stays in the content. */
+/* Keep the account header calm while restoring themed interaction accents. */
 .sidebar-user-header {
     background: var(--surface-container);
-}
-.tab-btn:hover {
-    color: #42566B;
-    background: #F4F7FA;
-}
-.tab-btn.active {
-    color: #354A60;
-    background: #F1F5F9;
-}
-.tab-btn.active::after {
-    background: #91A1B3;
-}
-.new-chat-btn,
-.new-group-btn {
-    color: #526579;
-    background: #F2F5F8;
-    border: 1px solid #E5EBF1;
-    box-shadow: none;
-}
-.new-chat-btn:hover,
-.new-group-btn:hover {
-    color: #30455A;
-    background: #E8EEF4;
-    border-color: #DCE5ED;
-    box-shadow: none;
-    transform: translateY(-1px);
 }
 body.dark-theme .sidebar-user-header {
     background: var(--surface-container);
     border-bottom-color: var(--surface-border);
 }
-body.dark-theme .tab-btn:hover,
+
+/* Theme preview labels remain readable on both pastel and dark swatches. */
+.theme-card {
+    color: #233247;
+    text-shadow: none;
+}
+.theme-card .theme-name {
+    color: #233247;
+    font-weight: 700;
+    text-shadow: none;
+}
+body.dark-theme .theme-card,
+body.dark-theme .theme-card .theme-name {
+    color: #F1F5F9;
+    text-shadow: none;
+}
+.theme-preview-bubble {
+    text-shadow: none;
+}
+
+/* The active tab uses the currently selected theme accent in light and dark modes. */
+.tab-btn:hover {
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 7%, var(--surface-container));
+}
+.tab-btn.active,
 body.dark-theme .tab-btn.active {
-    color: #E8EFF7;
-    background: #293849;
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 15%, var(--surface-container));
 }
+.tab-btn.active::after,
 body.dark-theme .tab-btn.active::after {
-    background: #9AAFC4;
+    background: var(--accent-color);
 }
-body.dark-theme .new-chat-btn,
-body.dark-theme .new-group-btn {
-    color: #D4DFEA;
-    background: #263747;
-    border-color: #344A5F;
+body.dark-theme .tab-btn {
+    color: var(--secondary-text);
+}
+body.dark-theme .tab-btn:hover {
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 10%, var(--surface-container));
+}
+
+/* New conversation is the primary sidebar action and keeps the selected theme accent. */
+.new-chat-btn,
+body.dark-theme .new-chat-btn {
+    color: #FFFFFF;
+    background: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--accent-color) 24%, transparent);
+}
+.new-chat-btn:hover,
+body.dark-theme .new-chat-btn:hover {
+    color: #FFFFFF;
+    background: var(--accent-color-hover);
+    border-color: var(--accent-color-hover);
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--accent-color) 32%, transparent);
+    transform: translateY(-1px);
+}
+.new-chat-btn:active,
+body.dark-theme .new-chat-btn:active {
+    background: var(--accent-color-hover);
+}
+.new-group-btn {
+    color: var(--secondary-text);
+    background: var(--surface-hover);
+    border-color: var(--surface-border);
     box-shadow: none;
 }
-body.dark-theme .new-chat-btn:hover,
-body.dark-theme .new-group-btn:hover {
-    color: #F4F7FB;
-    background: #31475B;
-    border-color: #415A70;
+.new-group-btn:hover {
+    color: var(--text-color);
+    background: var(--surface-hover);
+    border-color: var(--surface-border);
     box-shadow: none;
 }
 
-/* Compact lock mark before the encryption-established notice. */
+/* Bare lock glyph: no badge or dark tile behind it, aligned with the label baseline. */
 .key-exchange-icon {
     display: inline-flex;
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
     align-items: center;
     justify-content: center;
-    vertical-align: -4px;
-    margin-right: 8px;
+    vertical-align: -3px;
+    margin-right: 7px;
     color: var(--accent-color);
-    border-radius: 7px;
-    background: color-mix(in srgb, var(--accent-color) 13%, transparent);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    flex: 0 0 16px;
 }
 .key-exchange-icon .ui-icon {
     display: block;
-    width: 13px;
-    height: 13px;
+    width: 16px;
+    height: 16px;
     fill: currentColor;
     stroke: none;
 }
 .key-exchange-title {
+    display: inline;
+    line-height: 1.35;
+    vertical-align: middle;
     font-weight: 700;
     letter-spacing: .01em;
 }
