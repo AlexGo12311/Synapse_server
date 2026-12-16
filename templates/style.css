@@ -4173,8 +4173,7 @@ body.dark-theme .message-row.me .bubble {
     color: #F7FAFD;
 }
 body.dark-theme .user-item:hover,
-body.dark-theme .group-item:hover,
-body.dark-theme .settings-section:hover {
+body.dark-theme .group-item:hover {
     background: var(--surface-hover);
 }
 body.dark-theme .tabbar {
@@ -4349,4 +4348,44 @@ body.dark-theme .new-chat-btn:active {
     vertical-align: middle;
     font-weight: 700;
     letter-spacing: .01em;
+}
+
+
+/* Short, centered dividers between adjacent conversation rows. */
+#usersList > .user-item,
+#usersList > .group-item {
+    position: relative;
+}
+#usersList > .user-item:not(:last-child)::after,
+#usersList > .group-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: calc(100% - 52px);
+    height: 1px;
+    transform: translateX(-50%);
+    background: color-mix(in srgb, var(--surface-border) 82%, transparent);
+    pointer-events: none;
+    opacity: .9;
+}
+#usersList > .user-item.active::after,
+#usersList > .group-item.active::after {
+    background: color-mix(in srgb, var(--surface-border) 72%, transparent);
+}
+body.dark-theme #usersList > .user-item:not(:last-child)::after,
+body.dark-theme #usersList > .group-item:not(:last-child)::after {
+    background: color-mix(in srgb, var(--surface-border) 88%, transparent);
+}
+
+/* Theme cards should lift individually; their parent settings section stays unchanged. */
+body.dark-theme .settings-section:hover {
+    background: transparent;
+}
+body.dark-theme .themes-grid,
+body.dark-theme .theme-card {
+    filter: none;
+}
+body.dark-theme .theme-card:hover {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .28);
 }
