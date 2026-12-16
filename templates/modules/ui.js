@@ -155,6 +155,11 @@ export function logMessage(id, text, type, timeStr = "", status = "sent", userna
         
         const bubble = document.createElement("div");
         bubble.className = "bubble";
+        bubble.addEventListener("dblclick", (event) => {
+            if (event.target.closest(".reply-quote, button")) return;
+            event.preventDefault();
+            startReply(id);
+        });
         if (replyToId) { const quote = renderReplyQuote(replyToId); if (quote) bubble.appendChild(quote); }
         const txtSpan = document.createElement("span");
         txtSpan.className = "bubble-text";
