@@ -5,9 +5,10 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
-	"net/url"
 	"os"
 	"strings"
+
+	"Synapse_server/internal/httpguard"
 	"time"
 
 	"github.com/google/uuid"
@@ -19,30 +20,24 @@ import (
 
 func checkWebSocketOrigin(r *http.Request) bool {
 	origin := r.Header.Get("Origin")
+	// This endpoint is used by browsers. Reject missing and opaque origins to
+	// prevent cross-site websocket hijacking from sandboxed documents.
 	if origin == "" {
-		return true // native clients without an Origin header
+		return false
 	}
-	if origin != "null" {
-		parsed, err := url.Parse(origin)
-		if err != nil || parsed.Host == "" {
-			return false
-		}
-		if strings.EqualFold(parsed.Host, r.Host) {
-			return true
-		}
+
+	raw := strings.TrimSpace(os.Getenv("CORS_ALLOWED_ORIGINS"))
+	if raw == "" {
+		raw = "http://localhost:8080,http://127.0.0.1:8080,http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000,http://127.0.0.1:3000"
 	}
-	allowedRaw := strings.TrimSpace(os.Getenv("CORS_ALLOWED_ORIGINS"))
-	if allowedRaw == "" {
-		allowedRaw = "null,http://localhost:8080,http://127.0.0.1:8080,http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000,http://127.0.0.1:3000"
-	}
-	allowed := strings.Split(allowedRaw, ",")
-	for _, candidate := range allowed {
+	var allowed []string
+	for _, candidate := range strings.Split(raw, ",") {
 		candidate = strings.TrimSpace(candidate)
-		if candidate == "*" || strings.EqualFold(candidate, origin) {
-			return true
+		if candidate != "" && candidate != "*" && !strings.EqualFold(candidate, "null") {
+			allowed = append(allowed, candidate)
 		}
 	}
-	return false
+	return httpguard.OriginAllowed(origin, httpguard.RequestHost(r), allowed)
 }
 
 var upgrader = websocket.Upgrader{
