@@ -4569,3 +4569,174 @@ body.dark-theme #replyPreview .reply-preview-content {
         padding-bottom: calc(122px + env(safe-area-inset-bottom));
     }
 }
+
+
+/* Final polish: even conversation rows, pastel navigation, and a tighter composer. */
+#usersList > .user-item,
+#usersList > .group-item {
+    box-sizing: border-box;
+    width: calc(100% - 16px);
+    min-height: 76px;
+    margin: 0 8px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    background: transparent;
+    overflow: hidden;
+    transform: none;
+    transition:
+        background-color .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease,
+        color .18s ease;
+}
+#usersList > .user-item .user-item-content,
+#usersList > .group-item .group-item-content {
+    align-self: center;
+    justify-content: center;
+    min-width: 0;
+    gap: 3px;
+}
+#usersList > .user-item .user-item-top,
+#usersList > .group-item .group-item-top {
+    min-height: 20px;
+    align-items: center;
+}
+#usersList > .user-item .user-item-preview {
+    align-items: center;
+    min-height: 18px;
+    line-height: 1.35;
+}
+#usersList > .group-item .group-item-members {
+    display: block;
+    line-height: 1.35;
+    max-height: 34px;
+}
+#usersList > .user-item:hover,
+#usersList > .group-item:hover {
+    z-index: 1;
+    background: color-mix(in srgb, var(--accent-color) 8%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--accent-color) 12%, var(--surface-border));
+    box-shadow: none;
+    transform: none;
+}
+#usersList > .user-item.active,
+#usersList > .group-item.active {
+    z-index: 2;
+    background: color-mix(in srgb, var(--accent-color) 14%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--accent-color) 24%, var(--surface-border));
+    padding-left: 14px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 5%, transparent);
+}
+#usersList > .user-item:not(:hover):not(.active)::after,
+#usersList > .group-item:not(:hover):not(.active)::after {
+    width: calc(100% - 48px);
+    opacity: .78;
+}
+#usersList > .user-item:hover::after,
+#usersList > .group-item:hover::after,
+#usersList > .user-item.active::after,
+#usersList > .group-item.active::after,
+#usersList > .user-item:has(+ .user-item:hover, + .group-item:hover)::after,
+#usersList > .group-item:has(+ .user-item:hover, + .group-item:hover)::after,
+#usersList > .user-item:has(+ .user-item.active, + .group-item.active)::after,
+#usersList > .group-item:has(+ .user-item.active, + .group-item.active)::after {
+    display: none;
+}
+body.dark-theme #usersList > .user-item:hover,
+body.dark-theme #usersList > .group-item:hover {
+    background: color-mix(in srgb, var(--accent-color) 15%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--accent-color) 26%, var(--surface-border));
+}
+body.dark-theme #usersList > .user-item.active,
+body.dark-theme #usersList > .group-item.active {
+    background: color-mix(in srgb, var(--accent-color) 20%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--accent-color) 34%, var(--surface-border));
+}
+@media (max-width: 640px) {
+    #usersList > .user-item,
+    #usersList > .group-item {
+        width: calc(100% - 12px);
+        margin: 0 6px;
+        padding: 9px 12px;
+        min-height: 72px;
+    }
+}
+
+/* Give the bottom navigation a visible but delicate pastel tint. */
+.tabbar {
+    background: color-mix(in srgb, var(--accent-color) 8%, var(--surface-container));
+    border-top-color: color-mix(in srgb, var(--accent-color) 15%, var(--surface-border));
+}
+.tab-btn.active,
+body.dark-theme .tab-btn.active {
+    background: color-mix(in srgb, var(--accent-color) 13%, var(--surface-container));
+}
+body.dark-theme .tabbar {
+    background: color-mix(in srgb, var(--accent-color) 10%, var(--surface-container));
+    border-top-color: color-mix(in srgb, var(--accent-color) 20%, var(--surface-border));
+}
+body.dark-theme .tab-btn.active {
+    background: color-mix(in srgb, var(--accent-color) 17%, var(--surface-container));
+}
+
+/* Restore the bright accent circle for the New conversation plus button. */
+#newChatBtn,
+body.dark-theme #newChatBtn {
+    color: #FFFFFF;
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    box-shadow: 0 2px 9px color-mix(in srgb, var(--accent-color) 34%, transparent);
+}
+#newChatBtn .ui-icon {
+    color: #FFFFFF;
+    stroke: currentColor;
+}
+#newChatBtn:hover,
+body.dark-theme #newChatBtn:hover {
+    color: #FFFFFF;
+    background: var(--accent-color-hover);
+    border-color: var(--accent-color-hover);
+    box-shadow: 0 4px 13px color-mix(in srgb, var(--accent-color) 42%, transparent);
+}
+
+/* Slightly smaller floating composer, keeping the same detached glass look. */
+#log {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom));
+}
+.input-area {
+    min-height: 52px;
+    padding: 6px 7px 6px 12px;
+    gap: 7px;
+}
+.input-area input,
+body.dark-theme .input-area input {
+    height: 38px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+}
+.input-area #sendBtn {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+}
+.input-area #sendBtn .send-btn-icon,
+.input-area #sendBtn .send-btn-icon .ui-icon {
+    width: 18px;
+    height: 18px;
+}
+#replyPreview {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 60px);
+}
+@media (max-width: 640px) {
+    #log {
+        padding-bottom: calc(110px + env(safe-area-inset-bottom));
+    }
+    #replyPreview {
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+    }
+}
