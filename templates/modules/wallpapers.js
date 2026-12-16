@@ -1,8 +1,9 @@
 import { state } from './state.js';
 import { icon } from './icons.js';
 
-const API = 'http://localhost:8080';
 let activeChatRequest = 0;
+let wallpaperRenderRequest = 0;
+let activeWallpaperObjectURL = '';
 
 function currentChatID() {
     if (state.activeGroupId) return 'group:' + state.activeGroupId;
@@ -10,24 +11,57 @@ function currentChatID() {
     return [String(state.userId), String(state.activeTargetId)].sort().join(':');
 }
 
-function applyWallpaper(path) {
+function clearWallpaper(log, chatArea) {
+    log?.classList.remove('has-wallpaper');
+    log?.style.removeProperty('--chat-wallpaper-image');
+    chatArea?.classList.remove('has-chat-wallpaper');
+    chatArea?.style.removeProperty('--chat-wallpaper-image');
+    if (activeWallpaperObjectURL) {
+        URL.revokeObjectURL(activeWallpaperObjectURL);
+        activeWallpaperObjectURL = '';
+    }
+}
+
+async function applyWallpaper(path) {
     const log = document.getElementById('log');
     const chatArea = document.querySelector('.chat-area');
     if (!log) return;
-    const validPath = typeof path === 'string' && path.startsWith('/uploads/chat-wallpapers/')
-        ? path : '';
-    if (!validPath) {
-        log.classList.remove('has-wallpaper');
-        log.style.removeProperty('--chat-wallpaper-image');
-        chatArea?.classList.remove('has-chat-wallpaper');
-        chatArea?.style.removeProperty('--chat-wallpaper-image');
+
+    const requestID = ++wallpaperRenderRequest;
+    const validPath = typeof path === 'string' && path.startsWith('/uploads/chat-wallpapers/');
+    const chatID = currentChatID();
+    if (!validPath || !chatID || !state.token) {
+        clearWallpaper(log, chatArea);
         return;
     }
-    const wallpaperImage = 'url("' + API + validPath + '")';
-    log.classList.add('has-wallpaper');
-    log.style.setProperty('--chat-wallpaper-image', wallpaperImage);
-    chatArea?.classList.add('has-chat-wallpaper');
-    chatArea?.style.setProperty('--chat-wallpaper-image', wallpaperImage);
+
+    try {
+        // The image endpoint requires the user's JWT and checks that this exact
+        // chat wallpaper belongs to the requesting user.
+        const response = await fetch('/chat/wallpaper/image?chat_id=' + encodeURIComponent(chatID), {
+            headers: { Authorization: 'Bearer ' + state.token }
+        });
+        if (!response.ok) throw new Error('Unable to load chat wallpaper');
+        const blob = await response.blob();
+        if (!blob.type.startsWith('image/')) throw new Error('Invalid wallpaper response');
+        const objectURL = URL.createObjectURL(blob);
+
+        if (requestID !== wallpaperRenderRequest || chatID !== currentChatID()) {
+            URL.revokeObjectURL(objectURL);
+            return;
+        }
+        if (activeWallpaperObjectURL) URL.revokeObjectURL(activeWallpaperObjectURL);
+        activeWallpaperObjectURL = objectURL;
+
+        const wallpaperImage = 'url("' + objectURL + '")';
+        log.classList.add('has-wallpaper');
+        log.style.setProperty('--chat-wallpaper-image', wallpaperImage);
+        chatArea?.classList.add('has-chat-wallpaper');
+        chatArea?.style.setProperty('--chat-wallpaper-image', wallpaperImage);
+    } catch (error) {
+        console.warn('Wallpaper image load failed:', error);
+        if (requestID === wallpaperRenderRequest) clearWallpaper(log, chatArea);
+    }
 }
 
 function setStatus(message, isError = false) {
@@ -41,21 +75,21 @@ export async function load() {
     const chatID = currentChatID();
     const requestID = ++activeChatRequest;
     if (!chatID || !state.token) {
-        applyWallpaper('');
+        await applyWallpaper('');
         return;
     }
     try {
-        const response = await fetch(API + '/chat/wallpaper?chat_id=' + encodeURIComponent(chatID), {
+        const response = await fetch('/chat/wallpaper?chat_id=' + encodeURIComponent(chatID), {
             headers: { Authorization: 'Bearer ' + state.token }
         });
         if (!response.ok) throw new Error('Unable to load chat appearance');
         const result = await response.json();
         if (requestID === activeChatRequest && currentChatID() === chatID) {
-            applyWallpaper(result.wallpaper || '');
+            await applyWallpaper(result.wallpaper || '');
         }
     } catch (error) {
         console.warn('Wallpaper load failed:', error);
-        if (requestID === activeChatRequest) applyWallpaper('');
+        if (requestID === activeChatRequest) await applyWallpaper('');
     }
 }
 
@@ -70,26 +104,26 @@ export async function upload(file) {
     const form = new FormData();
     form.append('chat_id', chatID);
     form.append('wallpaper', file);
-    const response = await fetch(API + '/chat/wallpaper', {
+    const response = await fetch('/chat/wallpaper', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + state.token },
         body: form
     });
     if (!response.ok) throw new Error(await response.text());
     const result = await response.json();
-    applyWallpaper(result.wallpaper);
+    await applyWallpaper(result.wallpaper);
     return result.wallpaper;
 }
 
 export async function remove() {
     const chatID = currentChatID();
     if (!chatID) throw new Error('Open a conversation first');
-    const response = await fetch(API + '/chat/wallpaper?chat_id=' + encodeURIComponent(chatID), {
+    const response = await fetch('/chat/wallpaper?chat_id=' + encodeURIComponent(chatID), {
         method: 'DELETE',
         headers: { Authorization: 'Bearer ' + state.token }
     });
     if (!response.ok) throw new Error(await response.text());
-    applyWallpaper('');
+    await applyWallpaper('');
 }
 
 export function initWallpapers() {
