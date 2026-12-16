@@ -20,7 +20,9 @@ const paths = {
   pencil: '<path d="m16 4 4 4L8 20H4v-4z"/><path d="m14 6 4 4"/>',
   trash: '<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>',
   arrowLeft: '<path d="m15 18-6-6 6-6M9 12h12"/>',
-  mapPin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'
+  mapPin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  logOut: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>'
 };
 
 export function icon(name, className = 'ui-icon') {

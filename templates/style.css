@@ -3853,3 +3853,17 @@ body.dark-theme .profile-map-edit .leaflet-marker-icon {
 
 /* Group messages use the same reply affordance as personal conversations. */
 .message-row.group-other .reply-btn { right: 16px; }
+
+.ui-icon-prefix,
+.group-info-action-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    margin-right: .42rem;
+}
+
+.ui-icon-prefix .ui-icon,
+.group-info-action-icon .ui-icon { width: 16px; height: 16px; }
+
+.group-info-avatar .ui-icon { width: 44px; height: 44px; }

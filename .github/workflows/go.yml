@@ -23,6 +23,11 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      - name: JavaScript syntax
+        run: |
+          for file in templates/*.js templates/modules/*.js; do
+            node --input-type=module --check < "$file"
+          done
       - name: Test
         run: go test ./...
       - name: Build
