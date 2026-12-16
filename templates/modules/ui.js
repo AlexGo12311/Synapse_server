@@ -572,10 +572,8 @@ export function onTypingInput() {
 
 export function showPeerTyping() {
     const indicator = document.getElementById('typingIndicator');
-    const chatLabel = document.querySelector('.chat-header-label');
     const chatName = document.getElementById('activeChatTarget');
     if (indicator) indicator.style.display = 'flex';
-    if (chatLabel) chatLabel.style.display = 'none';
     if (chatName) chatName.style.display = 'none';
     if (state.peerTypingTimer) clearTimeout(state.peerTypingTimer);
     state.peerTypingTimer = setTimeout(hidePeerTyping, constants.TYPING_TIMEOUT + 500);
@@ -583,10 +581,8 @@ export function showPeerTyping() {
 
 export function hidePeerTyping() {
     const indicator = document.getElementById('typingIndicator');
-    const chatLabel = document.querySelector('.chat-header-label');
     const chatName = document.getElementById('activeChatTarget');
     if (indicator) indicator.style.display = 'none';
-    if (chatLabel) chatLabel.style.display = 'block';
     if (chatName) chatName.style.display = 'block';
     if (state.peerTypingTimer) { clearTimeout(state.peerTypingTimer); state.peerTypingTimer = null; }
 }
