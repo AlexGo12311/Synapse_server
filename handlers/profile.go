@@ -3,7 +3,6 @@ package handlers
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"image"
 	_ "image/jpeg"
 	_ "image/png"
