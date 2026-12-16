@@ -1084,14 +1084,14 @@ function renderGroupInfo(group) {
         <div class="group-info-actions">
             ${isCreator ? `
                 <button class="group-info-action-btn rename" onclick="window.groupsModule.openRenameModal()">
-                    ✏️ ${t('rename_group') || 'Rename Group'}
+                    <span class="group-info-action-icon">${icon('pencil')}</span>${t('rename_group') || 'Rename Group'}
                 </button>
                 <button class="group-info-action-btn delete" onclick="window.groupsModule.deleteGroup()">
-                    🗑️ ${t('delete_group') || 'Delete Group'}
+                    <span class="group-info-action-icon">${icon('trash')}</span>${t('delete_group') || 'Delete Group'}
                 </button>
             ` : `
                 <button class="group-info-action-btn leave" onclick="window.groupsModule.leaveGroup()">
-                    🚪 ${t('leave_group') || 'Leave Group'}
+                    <span class="group-info-action-icon">${icon('logOut')}</span>${t('leave_group') || 'Leave Group'}
                 </button>
             `}
         </div>

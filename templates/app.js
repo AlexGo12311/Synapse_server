@@ -60,6 +60,7 @@ window.closeProfileFn = closeProfile;
 // 🆕 Модуль групповых чатов — доступен глобально
 window.groupsModule = groupsModule;
 window.chatWallpapers = chatWallpapers;
+window.hydrateInterfaceIcons = hydrateInterfaceIcons;
 
 // ============================================
 // ========== ОБРАБОТЧИКИ СОБЫТИЙ ============

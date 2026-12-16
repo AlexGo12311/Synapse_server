@@ -18,18 +18,47 @@ const paths = {
   copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
   lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',
   pencil: '<path d="m16 4 4 4L8 20H4v-4z"/><path d="m14 6 4 4"/>',
-  trash: '<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>'
+  trash: '<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>',
+  arrowLeft: '<path d="m15 18-6-6 6-6M9 12h12"/>',
+  mapPin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'
 };
 
 export function icon(name, className = 'ui-icon') {
     return '<svg class="' + className + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (paths[name] || paths.message) + '</svg>';
 }
 
+function replaceIcon(element, name) {
+    if (element) element.innerHTML = icon(name);
+}
+
+function prefixIcon(element, name) {
+    if (!element) return;
+    let holder = element.querySelector(':scope > .ui-icon-prefix');
+    if (!holder) {
+        holder = document.createElement('span');
+        holder.className = 'ui-icon-prefix';
+        holder.setAttribute('aria-hidden', 'true');
+        element.prepend(holder);
+    }
+    holder.innerHTML = icon(name);
+}
+
+function prefixHeading(selector, name) {
+    document.querySelectorAll(selector).forEach(element => {
+        for (const node of Array.from(element.childNodes)) {
+            if (node.nodeType === Node.TEXT_NODE && /\\p{Extended_Pictographic}/u.test(node.textContent)) {
+                node.textContent = node.textContent.replace(/\\p{Extended_Pictographic}/gu, '').trimStart();
+            }
+        }
+        prefixIcon(element, name);
+    });
+}
+
 export function hydrateInterfaceIcons() {
     const replacements = [
         ['#newGroupBtn span', 'users'],
         ['#newChatBtn span', 'plus'],
-        ['.search-container .search-icon', 'search'],
+        ['.search-icon', 'search'],
         ['.chat-search-btn', 'search'],
         ['.encryption-btn', 'shield'],
         ['.tab-btn[data-tab="chats"] .tab-icon', 'message'],
@@ -40,12 +69,42 @@ export function hydrateInterfaceIcons() {
         ['.welcome-action-btn:nth-child(2) .welcome-action-icon', 'globe'],
         ['.welcome-action-btn:nth-child(3) .welcome-action-icon', 'shield'],
         ['.keys-icon', 'key'],
+        ['.warning-icon', 'shield'],
+        ['.encryption-shared-icon', 'lock'],
+        ['#noChatsState .empty-icon', 'message'],
+        ['#searchEmptyState .empty-icon', 'search'],
+        ['#newChatEmpty .empty-icon', 'users'],
         ['.theme-mode-toggle [data-mode="light"] span:first-child', 'sun'],
-        ['.theme-mode-toggle [data-mode="dark"] span:first-child', 'moon']
+        ['.theme-mode-toggle [data-mode="dark"] span:first-child', 'moon'],
+        ['.logout-icon', 'logOut'],
+        ['.profile-back-btn span', 'arrowLeft'],
+        ['.group-info-back', 'arrowLeft']
     ];
     replacements.forEach(([selector, name]) => {
-        document.querySelectorAll(selector).forEach(element => {
-            element.innerHTML = icon(name);
-        });
+        document.querySelectorAll(selector).forEach(element => replaceIcon(element, name));
     });
+
+    [
+        ['[data-i18n="language"]', 'globe'],
+        ['[data-i18n="appearance"]', 'sun'],
+        ['[data-i18n="color_theme"]', 'palette'],
+        ['[data-i18n="profile_color"]', 'palette'],
+        ['[data-i18n="copy_key"]', 'copy'],
+        ['[data-i18n="copy_code"]', 'copy'],
+        ['[data-i18n="edit_profile"]', 'pencil'],
+        ['[data-i18n="edit"]', 'pencil'],
+        ['[data-i18n="edit_bio"]', 'pencil'],
+        ['[data-i18n="add_bio"]', 'plus'],
+        ['[data-i18n="save"]', 'check'],
+        ['[data-i18n="cancel"]', 'close'],
+        ['[data-i18n="map_hint"]', 'mapPin']
+    ].forEach(([selector, name]) => {
+        document.querySelectorAll(selector).forEach(element => prefixIcon(element, name));
+    });
+
+    prefixHeading('#newChatOverlay .new-chat-header h3', 'pencil');
+    prefixHeading('#encryptionOverlay .encryption-header h3', 'shield');
+    prefixHeading('#createGroupOverlay .new-chat-header h3', 'users');
+    prefixHeading('#addMembersOverlay .new-chat-header h3', 'users');
+    prefixHeading('#renameGroupOverlay .new-chat-header h3', 'pencil');
 }

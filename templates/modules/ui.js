@@ -3,6 +3,7 @@ import { t } from './i18n.js';
 import { formatTime, createAvatarElement, updateAvatar, xorHexStrings, getLogDiv } from './utils.js';
 import { attachSwipeToMessage } from './swipe.js';
 import { loadSavedTheme, renderThemesGrid } from './themes.js';
+import { icon } from './icons.js';
 
 export function updateConnectionStatus(status, details = '') {
     const bar = document.getElementById('statusBar');
@@ -175,12 +176,12 @@ export function logMessage(id, text, type, timeStr = "", status = "sent", userna
         
         const swipeIcon = document.createElement("span");
         swipeIcon.className = "swipe-reply-icon";
-        swipeIcon.innerHTML = "↩";
+        swipeIcon.innerHTML = icon('reply');
         bubble.appendChild(swipeIcon);
         
         const replyBtn = document.createElement("button");
         replyBtn.className = "reply-btn";
-        replyBtn.innerHTML = "↩";
+        replyBtn.innerHTML = icon('reply');
         replyBtn.onclick = (e) => { e.stopPropagation(); startReply(id); };
         
         row.appendChild(bubble);
@@ -723,7 +724,7 @@ export function renderNewChatList(query) {
         info.appendChild(nameSpan);
         const statusSpan = document.createElement('span');
         statusSpan.className = 'new-chat-item-status' + (hasChat ? ' has-chat' : '');
-        statusSpan.textContent = hasChat ? `💬 ${t('continue_chat')}` : `✨ ${t('start_chat')}`;
+        statusSpan.textContent = hasChat ? t('continue_chat') : t('start_chat');
         info.appendChild(statusSpan);
         item.appendChild(avatarWrapper);
         item.appendChild(info);

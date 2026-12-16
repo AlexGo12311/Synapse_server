@@ -49,7 +49,7 @@
             <span class="my-username" id="myUsernameDisplay"></span>
             <!-- 🆕 КНОПКА СОЗДАНИЯ ГРУППЫ -->
             <button class="new-group-btn" id="newGroupBtn" onclick="window.groupsModule.openCreateGroupModal()" title="New group">
-                <span>👥</span>
+                <span></span>
             </button>
             <!-- Кнопка нового чата -->
             <button class="new-chat-btn" id="newChatBtn" onclick="openNewChatModal()" title="New chat">
@@ -128,7 +128,7 @@
                     </div>
                     <div class="settings-section logout-section">
                         <button class="logout-btn" onclick="logout()">
-                            <span>🚪</span>
+                            <span class="logout-icon"></span>
                             <span data-i18n="logout">Log Out</span>
                         </button>
                     </div>
@@ -282,7 +282,7 @@
                 <div class="profile-info">
                     <!-- 🆕 Палитра выбора цвета (только для своего профиля при редактировании) -->
                     <div class="profile-field" id="profileColorField" style="display:none;">
-                        <label class="profile-label" data-i18n="profile_color">🎨 Profile Color</label>
+                        <label class="profile-label" data-i18n="profile_color">Profile Color</label>
                         <div class="profile-color-palette" id="profileColorPalette"></div>
                     </div>
                     <!-- 🆕 Location С КАРТОЙ -->
@@ -296,7 +296,7 @@
                         <!-- 🆕 Интерактивная карта для редактирования -->
                         <div class="profile-map-edit-container" id="profileMapEditContainer" style="display:none;">
                             <div class="profile-map-edit" id="profileMapEdit"></div>
-                            <div class="profile-map-hint" data-i18n="map_hint">💡 Click on map to set location</div>
+                            <div class="profile-map-hint" data-i18n="map_hint">Click on map to set location</div>
                         </div>
                     </div>
                     <!-- Birthday -->
