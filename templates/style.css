@@ -5325,3 +5325,15 @@ body.dark-theme #chatHeader.chat-header {
         max-width: min(88%, 560px);
     }
 }
+
+/* Message text remains selectable/copyable even though message rows suppress
+   accidental selection while dragging the chat or using swipe-to-reply. */
+.message-row .bubble,
+.message-row .bubble-text {
+    -webkit-user-select: text;
+    user-select: text;
+}
+.message-row .bubble-text {
+    -webkit-touch-callout: default;
+    cursor: text;
+}
