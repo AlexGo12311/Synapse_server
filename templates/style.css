@@ -4351,13 +4351,14 @@ body.dark-theme .new-chat-btn:active {
 }
 
 
-/* Short, centered dividers between adjacent conversation rows. */
+/* Short, centered dividers between adjacent conversation rows.
+   The selected row sits above neighboring dividers and keeps a clean accent surface. */
 #usersList > .user-item,
 #usersList > .group-item {
     position: relative;
 }
-#usersList > .user-item:not(:last-child)::after,
-#usersList > .group-item:not(:last-child)::after {
+#usersList > .user-item:not(.active):not(:last-child)::after,
+#usersList > .group-item:not(.active):not(:last-child)::after {
     content: "";
     position: absolute;
     left: 50%;
@@ -4368,13 +4369,19 @@ body.dark-theme .new-chat-btn:active {
     background: color-mix(in srgb, var(--surface-border) 82%, transparent);
     pointer-events: none;
     opacity: .9;
+    z-index: 0;
+}
+#usersList > .user-item.active,
+#usersList > .group-item.active {
+    z-index: 1;
+    background: color-mix(in srgb, var(--accent-color) 13%, var(--surface-container));
 }
 #usersList > .user-item.active::after,
 #usersList > .group-item.active::after {
-    background: color-mix(in srgb, var(--surface-border) 72%, transparent);
+    display: none;
 }
-body.dark-theme #usersList > .user-item:not(:last-child)::after,
-body.dark-theme #usersList > .group-item:not(:last-child)::after {
+body.dark-theme #usersList > .user-item:not(.active):not(:last-child)::after,
+body.dark-theme #usersList > .group-item:not(.active):not(:last-child)::after {
     background: color-mix(in srgb, var(--surface-border) 88%, transparent);
 }
 
