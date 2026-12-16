@@ -5075,3 +5075,95 @@ body.dark-theme #replyPreview {
         padding-bottom: calc(116px + env(safe-area-inset-bottom));
     }
 }
+
+
+/* Make the chat header a compact full-width glass bar.
+   Keep the message composer below exactly as the floating pill version. */
+#chatHeader.chat-header {
+    width: 100%;
+    max-width: none;
+    height: 48px;
+    min-height: 48px;
+    flex: 0 0 48px;
+    align-self: stretch;
+    margin: 0;
+    padding: 6px 18px;
+    box-sizing: border-box;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--surface-border) 76%, transparent);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--surface-container) 76%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    backdrop-filter: blur(28px) saturate(170%);
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .09);
+    z-index: 40;
+}
+#chatHeader .avatar-wrapper {
+    width: 34px;
+    height: 34px;
+}
+#chatHeader .avatar.large {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+}
+#chatHeader .presence-indicator {
+    width: 8px;
+    height: 8px;
+    right: 0;
+    bottom: 0;
+    border-width: 1.5px;
+}
+#chatHeader .chat-header-info {
+    justify-content: center;
+    gap: 0;
+}
+#chatHeader .chat-header-name {
+    font-size: 15px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+#chatHeader .typing-indicator {
+    margin-top: 1px;
+    font-size: 11px;
+    line-height: 1.1;
+}
+#chatHeader .chat-header-actions {
+    align-items: center;
+    gap: 5px;
+}
+#chatHeader .chat-header-actions .icon-btn {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    padding: 0;
+    font-size: 14px;
+    border-radius: 50%;
+}
+#chatHeader .chat-header-actions .icon-btn .ui-icon {
+    width: 15px;
+    height: 15px;
+}
+body.dark-theme #chatHeader.chat-header {
+    background: color-mix(in srgb, var(--surface-container) 80%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--surface-border) 88%, transparent);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .22);
+}
+@media (max-width: 640px) {
+    #chatHeader.chat-header {
+        height: 46px;
+        min-height: 46px;
+        flex-basis: 46px;
+        padding: 5px 12px;
+    }
+    #chatHeader .avatar-wrapper,
+    #chatHeader .avatar.large {
+        width: 32px;
+        height: 32px;
+    }
+    #chatHeader .chat-header-actions .icon-btn {
+        width: 29px;
+        height: 29px;
+        min-width: 29px;
+    }
+}
