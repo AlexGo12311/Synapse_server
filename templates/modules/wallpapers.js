@@ -12,16 +12,22 @@ function currentChatID() {
 
 function applyWallpaper(path) {
     const log = document.getElementById('log');
+    const chatArea = document.querySelector('.chat-area');
     if (!log) return;
     const validPath = typeof path === 'string' && path.startsWith('/uploads/chat-wallpapers/')
         ? path : '';
     if (!validPath) {
         log.classList.remove('has-wallpaper');
         log.style.removeProperty('--chat-wallpaper-image');
+        chatArea?.classList.remove('has-chat-wallpaper');
+        chatArea?.style.removeProperty('--chat-wallpaper-image');
         return;
     }
+    const wallpaperImage = 'url("' + API + validPath + '")';
     log.classList.add('has-wallpaper');
-    log.style.setProperty('--chat-wallpaper-image', 'url("' + API + validPath + '")');
+    log.style.setProperty('--chat-wallpaper-image', wallpaperImage);
+    chatArea?.classList.add('has-chat-wallpaper');
+    chatArea?.style.setProperty('--chat-wallpaper-image', wallpaperImage);
 }
 
 function setStatus(message, isError = false) {
