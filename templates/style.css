@@ -4380,6 +4380,11 @@ body.dark-theme .new-chat-btn:active {
 #usersList > .group-item.active::after {
     display: none;
 }
+/* Also hide the divider immediately before the selected row so the accent highlight reads as one surface. */
+#usersList > .user-item:has(+ .user-item.active, + .group-item.active)::after,
+#usersList > .group-item:has(+ .user-item.active, + .group-item.active)::after {
+    display: none;
+}
 body.dark-theme #usersList > .user-item:not(.active):not(:last-child)::after,
 body.dark-theme #usersList > .group-item:not(.active):not(:last-child)::after {
     background: color-mix(in srgb, var(--surface-border) 88%, transparent);
