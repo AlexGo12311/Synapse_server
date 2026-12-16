@@ -90,6 +90,9 @@ func (s *Server) uploadChatWallpaper(w http.ResponseWriter, r *http.Request, use
 		http.Error(w, "Wallpaper must be an image no larger than 5 MB", http.StatusRequestEntityTooLarge)
 		return
 	}
+	if r.MultipartForm != nil {
+		defer r.MultipartForm.RemoveAll()
+	}
 	chatID := strings.TrimSpace(r.FormValue("chat_id"))
 	if chatID == "" {
 		http.Error(w, "chat_id required", http.StatusBadRequest)
