@@ -29,7 +29,11 @@ func checkWebSocketOrigin(r *http.Request) bool {
 	if strings.EqualFold(parsed.Host, r.Host) {
 		return true
 	}
-	allowed := strings.Split(os.Getenv("CORS_ALLOWED_ORIGINS"), ",")
+	allowedRaw := strings.TrimSpace(os.Getenv("CORS_ALLOWED_ORIGINS"))
+	if allowedRaw == "" {
+		allowedRaw = "null,http://localhost:8080,http://127.0.0.1:8080,http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000,http://127.0.0.1:3000"
+	}
+	allowed := strings.Split(allowedRaw, ",")
 	for _, candidate := range allowed {
 		candidate = strings.TrimSpace(candidate)
 		if candidate == "*" || strings.EqualFold(candidate, origin) {
@@ -302,9 +306,9 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			status, okStatus := raw["status"].(string)
 
 			if okID && okStatus {
-				err := s.store.UpdateMessageStatus(msgID, status)
-				if err != nil {
-					log.Printf("Failed to update status for msg %s: %v", msgID, err)
+				// A recipient may update only messages addressed to their own account.
+				if err := s.store.UpdateMessageStatusByReceiver(msgID, userID, status); err != nil {
+					log.Printf("Rejected status update for msg %s from %s: %v", msgID, userID, err)
 				}
 			}
 

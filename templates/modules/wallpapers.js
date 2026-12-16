@@ -1,4 +1,5 @@
 import { state } from './state.js';
+import { icon } from './icons.js';
 
 const API = 'http://localhost:8080';
 let activeChatRequest = 0;
@@ -93,6 +94,7 @@ export function initWallpapers() {
     const closeButton = document.getElementById('closeWallpaperBtn');
     const input = document.getElementById('wallpaperInput');
 
+    if (openButton) openButton.innerHTML = icon('image');
     openButton?.addEventListener('click', () => {
         setStatus('');
         overlay?.classList.add('open');
