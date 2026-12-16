@@ -22,6 +22,8 @@ import {
 import { register, login, logout, initApp } from './modules/events.js';
 import { send } from './modules/websocket.js';
 import { setThemeMode } from './modules/themes.js';
+import { hydrateInterfaceIcons } from './modules/icons.js';
+import * as chatWallpapers from './modules/wallpapers.js';
 import { openProfile, closeProfile, initProfile } from './modules/profile.js';
 // 🆕 Модуль групповых чатов
 import * as groupsModule from './modules/groups.js';
@@ -57,6 +59,8 @@ window.closeProfileFn = closeProfile;
 
 // 🆕 Модуль групповых чатов — доступен глобально
 window.groupsModule = groupsModule;
+window.chatWallpapers = chatWallpapers;
+window.hydrateInterfaceIcons = hydrateInterfaceIcons;
 
 // ============================================
 // ========== ОБРАБОТЧИКИ СОБЫТИЙ ============
@@ -67,6 +71,8 @@ document.addEventListener('submit', (e) => e.preventDefault());
 
 // Инициализация при загрузке
 window.addEventListener('DOMContentLoaded', () => {
+    hydrateInterfaceIcons();
+    chatWallpapers.initWallpapers();
     initApp();
     initProfile();
     // 🆕 Инициализация групповых чатов

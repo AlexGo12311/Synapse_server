@@ -1,6 +1,7 @@
 import { state } from './state.js';
 import { t } from './i18n.js';
-import { hashStringToColor, getInitials } from './utils.js';
+import { updateAvatar } from './utils.js';
+import { updateUserAvatar } from './ui.js';
 
 const chatElements = ['chatHeader', 'log', 'inputArea', 'chatSearchPanel', 'replyPreview'];
 
@@ -38,7 +39,12 @@ function formatBirthday(dateStr) {
     }
 }
 
-function showHeroOrPlain(hasColor, username, isOnline, statusText) {
+function renderProfileAvatar(element, username, avatarURL) {
+    if (!element) return;
+    updateAvatar(element, username, avatarURL || "");
+}
+
+function showHeroOrPlain(hasColor, username, isOnline, statusText, avatarURL = "") {
     const hero = document.getElementById('profileHero');
     const plain = document.getElementById('profilePlainSection');
     
@@ -48,8 +54,7 @@ function showHeroOrPlain(hasColor, username, isOnline, statusText) {
         
         const avatar = document.getElementById('profileAvatar');
         if (avatar) {
-            avatar.style.backgroundColor = hashStringToColor(username);
-            avatar.textContent = getInitials(username);
+            renderProfileAvatar(avatar, username, avatarURL);
         }
         const name = document.getElementById('profileName');
         if (name) name.textContent = username;
@@ -66,8 +71,7 @@ function showHeroOrPlain(hasColor, username, isOnline, statusText) {
         
         const avatar = document.getElementById('profileAvatarPlain');
         if (avatar) {
-            avatar.style.backgroundColor = hashStringToColor(username);
-            avatar.textContent = getInitials(username);
+            renderProfileAvatar(avatar, username, avatarURL);
         }
         const name = document.getElementById('profileNamePlain');
         if (name) name.textContent = username;
@@ -358,7 +362,7 @@ export async function openProfile(userId) {
     if (!profileView) return;
     
     try {
-        const res = await fetch(`http://localhost:8080/profile?user_id=${userId}`, {
+        const res = await fetch(`/profile?user_id=${userId}`, {
             headers: { "Authorization": "Bearer " + state.token }
         });
         
@@ -383,7 +387,7 @@ export async function openProfile(userId) {
         }
         
         const profileColor = profile.profile_color || '';
-        showHeroOrPlain(profileColor, profile.username, isOnline, statusText);
+        showHeroOrPlain(profileColor, profile.username, isOnline, statusText, profile.avatar_url || "");
         
         const colorField = document.getElementById('profileColorField');
         if (colorField) colorField.style.display = 'none';
@@ -444,6 +448,14 @@ export async function openProfile(userId) {
         const cancelBtn = document.getElementById('profileCancelBtn');
         
         if (editBtn) editBtn.style.display = isMyProfile ? 'block' : 'none';
+        ['avatarChangeHero', 'avatarChangePlain', 'avatarRemoveHero', 'avatarRemovePlain'].forEach(id => {
+            const button = document.getElementById(id);
+            if (button) button.style.display = isMyProfile ? 'inline-flex' : 'none';
+        });
+        ['avatarRemoveHero', 'avatarRemovePlain'].forEach(id => {
+            const button = document.getElementById(id);
+            if (button) button.style.display = isMyProfile && !!profile.avatar_url ? 'inline-flex' : 'none';
+        });
         if (saveBtn) saveBtn.style.display = 'none';
         if (cancelBtn) cancelBtn.style.display = 'none';
         
@@ -540,7 +552,7 @@ export async function saveProfile() {
     const finalLon = location ? pendingLongitude : 0;
     
     try {
-        const res = await fetch('http://localhost:8080/profile/update', {
+        const res = await fetch('/profile/update', {
             method: 'POST',
             headers: {
                 "Authorization": "Bearer " + state.token,
@@ -566,7 +578,66 @@ export async function saveProfile() {
     }
 }
 
+async function uploadMyAvatar(file) {
+    if (!file || !['image/jpeg', 'image/png'].includes(file.type)) {
+        alert(t('avatar_format_error') || 'Choose a JPEG or PNG image.');
+        return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+        alert(t('avatar_size_error') || 'The image must not exceed 4 MB.');
+        return;
+    }
+    const form = new FormData();
+    form.append('avatar', file);
+    try {
+        const response = await fetch('/profile/avatar', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + state.token },
+            body: form
+        });
+        if (!response.ok) throw new Error(await response.text());
+        const result = await response.json();
+        if (updateUserAvatar) {
+            updateUserAvatar(state.userId, localStorage.getItem('username') || '', result.avatar_url || '');
+        }
+        await openProfile(state.userId);
+    } catch (error) {
+        console.error('Avatar upload failed:', error);
+        alert(error.message || 'Unable to upload avatar.');
+    }
+}
+
+async function removeMyAvatar() {
+    try {
+        const response = await fetch('/profile/avatar', {
+            method: 'DELETE',
+            headers: { Authorization: 'Bearer ' + state.token }
+        });
+        if (!response.ok) throw new Error(await response.text());
+        if (updateUserAvatar) {
+            updateUserAvatar(state.userId, localStorage.getItem('username') || '', '');
+        }
+        await openProfile(state.userId);
+    } catch (error) {
+        console.error('Avatar removal failed:', error);
+        alert(error.message || 'Unable to remove avatar.');
+    }
+}
+
 export function initProfile() {
+    const avatarInput = document.getElementById('avatarFileInput');
+    ['avatarChangeHero', 'avatarChangePlain'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', () => avatarInput?.click());
+    });
+    ['avatarRemoveHero', 'avatarRemovePlain'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', removeMyAvatar);
+    });
+    avatarInput?.addEventListener('change', async () => {
+        const file = avatarInput.files?.[0];
+        if (file) await uploadMyAvatar(file);
+        avatarInput.value = '';
+    });
+
     document.getElementById('profileBackBtn')?.addEventListener('click', closeProfile);
     document.getElementById('profileEditBtn')?.addEventListener('click', startEditProfile);
     document.getElementById('profileSaveBtn')?.addEventListener('click', saveProfile);

@@ -156,6 +156,12 @@ export function attachSwipeToMessage(row) {
     
     row.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
+
+        // Keep the entire message bubble under the browser's native mouse
+        // selection handling. Touch swipe-to-reply remains available above.
+        // This also lets a double-click on empty bubble padding reach dblclick.
+        if (e.target.closest('.bubble')) return;
+
         e.preventDefault();
         onStart(e.clientX, e.clientY, e.target);
     });

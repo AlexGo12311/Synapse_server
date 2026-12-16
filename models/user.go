@@ -8,6 +8,7 @@ type User struct {
 	Latitude  float64 `json:"-"`
 	Longitude float64 `json:"-"`
 	Birthday  string  `json:"birthday"`
+	AvatarURL string `json:"avatar_url,omitempty"`
 
 	Password     string `json:"-"`
 	PubKey       string `json:"-"`

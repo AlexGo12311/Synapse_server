@@ -5,6 +5,10 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
+	"strings"
+
+	"Synapse_server/internal/httpguard"
 	"time"
 
 	"github.com/google/uuid"
@@ -14,11 +18,40 @@ import (
 	"github.com/gorilla/websocket"
 )
 
+func checkWebSocketOrigin(r *http.Request) bool {
+	origin := r.Header.Get("Origin")
+	// This endpoint is used by browsers. Reject missing and opaque origins to
+	// prevent cross-site websocket hijacking from sandboxed documents.
+	if origin == "" {
+		return false
+	}
+
+	raw := strings.TrimSpace(os.Getenv("CORS_ALLOWED_ORIGINS"))
+	if raw == "" {
+		raw = "http://localhost:8080,http://127.0.0.1:8080,http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000,http://127.0.0.1:3000"
+	}
+	var allowed []string
+	for _, candidate := range strings.Split(raw, ",") {
+		candidate = strings.TrimSpace(candidate)
+		if candidate != "" && candidate != "*" && !strings.EqualFold(candidate, "null") {
+			allowed = append(allowed, candidate)
+		}
+	}
+	return httpguard.OriginAllowed(origin, httpguard.RequestHost(r), allowed)
+}
+
 var upgrader = websocket.Upgrader{
-	CheckOrigin: func(r *http.Request) bool { return true },
+	ReadBufferSize: 4096,
+	WriteBufferSize: 4096,
+	HandshakeTimeout: 10 * time.Second,
+	CheckOrigin: checkWebSocketOrigin,
 }
 
 func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
 	tokenString := r.URL.Query().Get("token")
 	if tokenString == "" {
@@ -38,6 +71,12 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	ws.SetReadLimit(1 << 20)
+	_ = ws.SetReadDeadline(time.Now().Add(70 * time.Second))
+	ws.SetPongHandler(func(string) error {
+		return ws.SetReadDeadline(time.Now().Add(70 * time.Second))
+	})
+
 	// Получаем username для broadcast
 	username, err := s.store.GetUserByID(userID)
 	if err != nil {
@@ -45,12 +84,15 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 		username = ""
 	}
 
-	// 🆕 Создаём клиент с поддержкой групп
-	client := models.Client{
-		ID:     userID,
-		Conn:   ws,
-		Groups: make(map[string]bool),
+	avatarURL, avatarErr := s.store.GetAvatarURL(userID)
+	if avatarErr != nil {
+		log.Printf("Failed to get avatar URL for %s: %v", userID, avatarErr)
+		avatarURL = ""
 	}
+
+	// 🆕 Создаём клиент с поддержкой групп
+	client := models.NewClient(userID, ws)
+	go client.WritePump()
 
 	// 🆕 Загружаем группы пользователя из БД и регистрируем в hub
 	userGroups, err := s.store.GetUserGroups(userID)
@@ -69,38 +111,33 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 
 	defer func() {
 		s.hub.Mutex.Lock()
-		delete(s.hub.Clients, userID)
-
-		// 🆕 Удаляем пользователя из всех групп в hub
-		for groupID, members := range s.hub.Groups {
-			delete(members, userID)
-			// Если группа стала пустой — можно удалить (опционально)
-			if len(members) == 0 {
-				delete(s.hub.Groups, groupID)
+		// A stale connection must never remove or mark offline a newer connection
+		// established by the same account during reconnect.
+		isCurrentConnection := s.hub.Clients[userID] == client
+		if isCurrentConnection {
+			delete(s.hub.Clients, userID)
+			for groupID, members := range s.hub.Groups {
+				delete(members, userID)
+				if len(members) == 0 {
+					delete(s.hub.Groups, groupID)
+				}
 			}
-		}
-
-		for id, c := range s.hub.Clients {
-			if id != userID {
-				c.Conn.WriteJSON(map[string]interface{}{
-					"type": "user_left",
-					"id":   userID,
-				})
-				c.Conn.WriteJSON(map[string]interface{}{
-					"type":   "presence",
-					"user":   userID,
-					"status": "offline",
-				})
+			for id, connectedClient := range s.hub.Clients {
+				if id != userID {
+					_ = connectedClient.WriteJSON(map[string]interface{}{"type": "user_left", "id": userID})
+					_ = connectedClient.WriteJSON(map[string]interface{}{"type": "presence", "user": userID, "status": "offline"})
+				}
 			}
 		}
 		s.hub.Mutex.Unlock()
 
-		ws.Close()
-		log.Println("User disconnected:", userID)
+		client.Close()
+		log.Println("User disconnected:", userID, "current:", isCurrentConnection)
 	}()
 
 	s.hub.Mutex.Lock()
-	s.hub.Clients[userID] = &client
+	previousClient := s.hub.Clients[userID]
+	s.hub.Clients[userID] = client
 
 	var onlineUsers []string
 	for id := range s.hub.Clients {
@@ -109,18 +146,21 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	s.hub.Mutex.Unlock()
+	if previousClient != nil && previousClient != client {
+		previousClient.Close()
+	}
 
 	log.Println("User connected:", userID)
 
 	// Отправляем новому пользователю список онлайн-пользователей
-	ws.WriteJSON(map[string]interface{}{
+	client.WriteJSON(map[string]interface{}{
 		"type":  "online_list",
 		"users": onlineUsers,
 	})
 
 	// 🆕 Отправляем список групп пользователя
 	if userGroups != nil {
-		ws.WriteJSON(map[string]interface{}{
+		client.WriteJSON(map[string]interface{}{
 			"type":   "my_groups",
 			"groups": userGroups,
 		})
@@ -129,12 +169,13 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 	s.hub.Mutex.Lock()
 	for id, c := range s.hub.Clients {
 		if id != userID {
-			c.Conn.WriteJSON(map[string]interface{}{
-				"type":     "user_joined",
-				"id":       userID,
-				"username": username,
+			c.WriteJSON(map[string]interface{}{
+				"type":       "user_joined",
+				"id":         userID,
+				"username":   username,
+				"avatar_url": avatarURL,
 			})
-			c.Conn.WriteJSON(map[string]interface{}{
+			c.WriteJSON(map[string]interface{}{
 				"type":   "presence",
 				"user":   userID,
 				"status": "online",
@@ -152,7 +193,7 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 		for senderID, msgIDs := range deliveries {
 			if senderClient, ok := s.hub.Clients[senderID]; ok {
 				for _, msgID := range msgIDs {
-					senderClient.Conn.WriteJSON(map[string]interface{}{
+					senderClient.WriteJSON(map[string]interface{}{
 						"type":   "status_update",
 						"id":     msgID,
 						"status": "delivered",
@@ -189,7 +230,7 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			s.hub.Mutex.Lock()
 			for id, c := range s.hub.Clients {
 				if id != userID {
-					c.Conn.WriteJSON(map[string]interface{}{
+					c.WriteJSON(map[string]interface{}{
 						"type":   "pubkey",
 						"from":   userID,
 						"pubKey": pubKey,
@@ -203,7 +244,7 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			key, _ := s.store.GetPubKey(target)
 
 			if key != "" {
-				ws.WriteJSON(map[string]interface{}{
+				client.WriteJSON(map[string]interface{}{
 					"type":   "pubkey",
 					"from":   target,
 					"pubKey": key,
@@ -220,6 +261,10 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			}
 
 			msg.From = userID
+			msg.Username = username
+			if avatarURL, avatarErr := s.store.GetAvatarURL(userID); avatarErr == nil {
+				msg.AvatarURL = avatarURL
+			}
 
 			if msg.ID == "" {
 				msg.ID = uuid.New().String()
@@ -229,9 +274,13 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 				msg.CreatedAt = time.Now().Unix()
 			}
 
-			s.store.SaveMessage(msg)
+			if err := s.store.SaveMessage(msg); err != nil {
+				log.Printf("SaveMessage failed for %s: %v", msg.ID, err)
+				client.WriteJSON(map[string]interface{}{"type": "message_error", "id": msg.ID})
+				continue
+			}
 
-			ws.WriteJSON(map[string]interface{}{
+			client.WriteJSON(map[string]interface{}{
 				"type": "message_saved",
 				"id":   msg.ID,
 			})
@@ -242,10 +291,10 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			if ok {
 				log.Println("Forwarding message", msg.ID, "from", userID, "to", msg.To)
 
-				if err := receiver.Conn.WriteJSON(msg); err == nil {
+				if err := receiver.WriteJSON(msg); err == nil {
 					s.store.UpdateMessageStatus(msg.ID, "delivered")
 
-					ws.WriteJSON(map[string]interface{}{
+					client.WriteJSON(map[string]interface{}{
 						"type":   "status_update",
 						"id":     msg.ID,
 						"status": "delivered",
@@ -262,11 +311,18 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			msgID, okID := raw["id"].(string)
 			status, okStatus := raw["status"].(string)
 
-			if okID && okStatus {
-				err := s.store.UpdateMessageStatus(msgID, status)
-				if err != nil {
-					log.Printf("Failed to update status for msg %s: %v", msgID, err)
-				}
+			if !okID || !okStatus || target == "" {
+				continue
+			}
+			// A receipt is accepted only from the actual recipient and is routed only
+			// to the stored sender; clients cannot spoof a third-party status event.
+			updated, err := s.store.UpdateMessageStatusByReceiver(msgID, userID, target, status)
+			if err != nil {
+				log.Printf("Rejected status update for msg %s from %s: %v", msgID, userID, err)
+				continue
+			}
+			if !updated {
+				continue
 			}
 
 			s.hub.Mutex.Lock()
@@ -277,7 +333,7 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 
 				raw["from"] = userID
 
-				if err := receiver.Conn.WriteJSON(raw); err != nil {
+				if err := receiver.WriteJSON(raw); err != nil {
 					log.Println("Status forward error:", err)
 				}
 			}
@@ -293,7 +349,7 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			s.hub.Mutex.Lock()
 			receiver, isOnline := s.hub.Clients[target]
 			if isOnline {
-				receiver.Conn.WriteJSON(map[string]interface{}{
+				receiver.WriteJSON(map[string]interface{}{
 					"type": "typing",
 					"from": userID,
 				})
@@ -309,7 +365,7 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			s.hub.Mutex.Lock()
 			receiver, isOnline := s.hub.Clients[target]
 			if isOnline {
-				receiver.Conn.WriteJSON(map[string]interface{}{
+				receiver.WriteJSON(map[string]interface{}{
 					"type": "stop_typing",
 					"from": userID,
 				})
@@ -323,8 +379,8 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			msgID, _ := raw["id"].(string)
 			replyTo, _ := raw["reply_to"].(string)
 
-			if groupID == "" || data == "" {
-				log.Println("❌ group_message: missing group_id or data")
+			if groupID == "" || data == "" || len(data) > 256*1024 {
+				log.Println("group_message: invalid group_id or data size")
 				continue
 			}
 
@@ -356,7 +412,7 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			}
 
 			// 🆕 Подтверждение ОТПРАВИТЕЛЮ: delivered (две серые галочки)
-			ws.WriteJSON(map[string]interface{}{
+			client.WriteJSON(map[string]interface{}{
 				"type":     "group_status_update",
 				"id":       msgID,
 				"group_id": groupID,
@@ -371,7 +427,7 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 					continue
 				}
 				if client, ok := s.hub.Clients[memberID]; ok {
-					client.Conn.WriteJSON(map[string]interface{}{
+					client.WriteJSON(map[string]interface{}{
 						"type":       "group_message",
 						"id":         msgID,
 						"group_id":   groupID,
@@ -413,7 +469,7 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 			// 🆕 Отправляем статус ОТПРАВИТЕЛЮ (если он онлайн)
 			s.hub.Mutex.Lock()
 			if senderClient, ok := s.hub.Clients[senderID]; ok {
-				senderClient.Conn.WriteJSON(map[string]interface{}{
+				senderClient.WriteJSON(map[string]interface{}{
 					"type":     "group_status_update",
 					"id":       msgID,
 					"group_id": groupID,
@@ -464,7 +520,7 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 						idsInterface[i] = id
 					}
 
-					senderClient.Conn.WriteJSON(map[string]interface{}{
+					senderClient.WriteJSON(map[string]interface{}{
 						"type":     "group_bulk_status_update",
 						"group_id": groupID,
 						"status":   status,
@@ -493,7 +549,7 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 					continue
 				}
 				if client, ok := s.hub.Clients[memberID]; ok {
-					client.Conn.WriteJSON(map[string]interface{}{
+					client.WriteJSON(map[string]interface{}{
 						"type":     "group_typing",
 						"group_id": groupID,
 						"from":     userID,
@@ -520,7 +576,7 @@ func (s *Server) HandleConnections(w http.ResponseWriter, r *http.Request) {
 					continue
 				}
 				if client, ok := s.hub.Clients[memberID]; ok {
-					client.Conn.WriteJSON(map[string]interface{}{
+					client.WriteJSON(map[string]interface{}{
 						"type":     "group_stop_typing",
 						"group_id": groupID,
 						"from":     userID,

@@ -26,3 +26,6 @@ Synapse_server
 
 # Зависимости Go (если используете vendor)
 vendor/
+
+# User-uploaded files (avatars and per-chat wallpapers)
+uploads/

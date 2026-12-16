@@ -1,4 +1,4 @@
-import { AVATAR_COLORS } from './state.js';
+import { AVATAR_COLORS, state } from './state.js';
 
 export function formatTime(timeInput) {
     let d;
@@ -23,18 +23,64 @@ export function getInitials(username) {
     return clean.substring(0, 2).toUpperCase();
 }
 
-export function createAvatarElement(username, sizeClass = "") {
+function safeAvatarURL(avatarURL) {
+    return typeof avatarURL === "string" && avatarURL.startsWith("/uploads/avatars/")
+        ? avatarURL
+        : "";
+}
+
+const authenticatedImageCache = new Map();
+
+function loadAuthenticatedImage(path) {
+    if (!state.token) return Promise.reject(new Error("Authentication required"));
+    if (!authenticatedImageCache.has(path)) {
+        const request = fetch(path, {
+            headers: { Authorization: "Bearer " + state.token }
+        }).then(response => {
+            if (!response.ok) throw new Error("Unable to load avatar");
+            return response.blob();
+        }).then(blob => URL.createObjectURL(blob));
+        authenticatedImageCache.set(path, request);
+        request.catch(() => {
+            if (authenticatedImageCache.get(path) === request) {
+                authenticatedImageCache.delete(path);
+            }
+        });
+    }
+    return authenticatedImageCache.get(path);
+}
+
+export function createAvatarElement(username, sizeClass = "", avatarURL = "") {
     const div = document.createElement("div");
     div.className = `avatar ${sizeClass}`.trim();
-    div.style.backgroundColor = hashStringToColor(username);
-    div.textContent = getInitials(username);
+    updateAvatar(div, username, avatarURL);
     return div;
 }
 
-export function updateAvatar(avatarEl, username) {
+export function updateAvatar(avatarEl, username, avatarURL = "") {
     if (!avatarEl) return;
     avatarEl.style.backgroundColor = hashStringToColor(username);
-    avatarEl.textContent = getInitials(username);
+    const imagePath = safeAvatarURL(avatarURL);
+    avatarEl.dataset.avatarPath = imagePath;
+    avatarEl.style.removeProperty("background-image");
+
+    if (imagePath) {
+        avatarEl.classList.add("has-avatar-photo");
+        avatarEl.textContent = "";
+        loadAuthenticatedImage(imagePath).then(objectURL => {
+            if (avatarEl.dataset.avatarPath === imagePath) {
+                avatarEl.style.backgroundImage = `url("${objectURL}")`;
+            }
+        }).catch(() => {
+            if (avatarEl.dataset.avatarPath === imagePath) {
+                avatarEl.classList.remove("has-avatar-photo");
+                avatarEl.textContent = getInitials(username);
+            }
+        });
+    } else {
+        avatarEl.classList.remove("has-avatar-photo");
+        avatarEl.textContent = getInitials(username);
+    }
 }
 
 export function xorHexStrings(hex1, hex2) {

@@ -2,6 +2,8 @@ package models
 
 type Message struct {
 	Type string `json:"type"`
+	Username string `json:"username,omitempty"`
+	AvatarURL string `json:"avatar_url,omitempty"`
 
 	ID string `json:"id"`
 

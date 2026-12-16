@@ -50,14 +50,86 @@ export const AVATAR_COLORS = [
 ];
 
 export const THEMES = [
-    { name: "Ocean Blue", wallpaper: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", wallpaperDark: "linear-gradient(135deg, #1e3a8a 0%, #4c1d95 100%)", accent: "#4A90E2", accentHover: "#357ABD", bubbleMe: "#D6EAF8", bubbleMeDark: "#2b5278", surfaceLight: { main: "#eef4ff", container: "#ffffff", header: "#e1ebfa", input: "#ffffff", hover: "#e8f0fb", border: "#d6e3f5" }, surfaceDark: { main: "#0d1520", container: "#172230", header: "#1e2a3a", input: "#1e2a3a", hover: "#253447", border: "#0a1018" } },
-    { name: "Forest", wallpaper: "linear-gradient(135deg, #134E5E 0%, #71B280 100%)", wallpaperDark: "linear-gradient(135deg, #0a2e26 0%, #1e5a3f 100%)", accent: "#27AE60", accentHover: "#229954", bubbleMe: "#D5F5E3", bubbleMeDark: "#1e5a3f", surfaceLight: { main: "#eefaf3", container: "#ffffff", header: "#def5e8", input: "#ffffff", hover: "#e5f7ec", border: "#c8ebd6" }, surfaceDark: { main: "#0a1612", container: "#15261f", header: "#1c332a", input: "#1c332a", hover: "#254536", border: "#08100c" } },
-    { name: "Sunset", wallpaper: "linear-gradient(135deg, #FF6B6B 0%, #FFA500 50%, #FFE66D 100%)", wallpaperDark: "linear-gradient(135deg, #7d1f1f 0%, #7d4a1f 50%, #5a4318 100%)", accent: "#E67E22", accentHover: "#D35400", bubbleMe: "#FDEBD0", bubbleMeDark: "#7d4a1f", surfaceLight: { main: "#fff5ec", container: "#ffffff", header: "#ffe9d4", input: "#ffffff", hover: "#ffefdd", border: "#f5d4b0" }, surfaceDark: { main: "#1a110a", container: "#281910", header: "#352215", input: "#352215", hover: "#43301f", border: "#120a06" } },
-    { name: "Night Sky", wallpaper: "linear-gradient(135deg, #2C3E50 0%, #4CA1AF 100%)", wallpaperDark: "linear-gradient(135deg, #0F2027 0%, #203A43 50%, #2C5364 100%)", accent: "#3498DB", accentHover: "#2980B9", bubbleMe: "#AED6F1", bubbleMeDark: "#2b5278", surfaceLight: { main: "#edf5fb", container: "#ffffff", header: "#d9ebf7", input: "#ffffff", hover: "#e3eff8", border: "#c3dced" }, surfaceDark: { main: "#0a1620", container: "#15222e", header: "#1c2d3d", input: "#1c2d3d", hover: "#243c50", border: "#081018" } },
-    { name: "Rose Gold", wallpaper: "linear-gradient(135deg, #E8B4B8 0%, #D4A5A5 50%, #C89696 100%)", wallpaperDark: "linear-gradient(135deg, #3d1f2f 0%, #4d2a2a 50%, #5a2f2f 100%)", accent: "#C0392B", accentHover: "#A93226", bubbleMe: "#FADBD8", bubbleMeDark: "#7d3a2f", surfaceLight: { main: "#fef0f1", container: "#ffffff", header: "#fbe0e2", input: "#ffffff", hover: "#fde7e9", border: "#f2c4c7" }, surfaceDark: { main: "#1a0e11", container: "#28171b", header: "#351f24", input: "#351f24", hover: "#432c31", border: "#120a0c" } },
-    { name: "Mint", wallpaper: "linear-gradient(135deg, #A8E6CF 0%, #DCEDC1 50%, #FFD3B6 100%)", wallpaperDark: "linear-gradient(135deg, #1e3a2f 0%, #2d4a3f 50%, #3a4a2f 100%)", accent: "#16A085", accentHover: "#138D75", bubbleMe: "#D1F2EB", bubbleMeDark: "#1e5a4d", surfaceLight: { main: "#eefaf6", container: "#ffffff", header: "#def5ee", input: "#ffffff", hover: "#e5f7f2", border: "#c5e8de" }, surfaceDark: { main: "#0a1612", container: "#15261f", header: "#1c332a", input: "#1c332a", hover: "#254536", border: "#08100c" } },
-    { name: "Purple Haze", wallpaper: "linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%)", wallpaperDark: "linear-gradient(135deg, #2d0a4d 0%, #1a0033 100%)", accent: "#8E44AD", accentHover: "#7D3C98", bubbleMe: "#E8DAEF", bubbleMeDark: "#5a2f7a", surfaceLight: { main: "#f5f0fc", container: "#ffffff", header: "#e8dff8", input: "#ffffff", hover: "#ece4f8", border: "#d7c6eb" }, surfaceDark: { main: "#120a1e", container: "#1e1330", header: "#281c42", input: "#281c42", hover: "#352755", border: "#0c0618" } },
-    { name: "Classic", wallpaper: "linear-gradient(135deg, #ECE9E6 0%, #FFFFFF 100%)", wallpaperDark: "linear-gradient(135deg, #1a1f2e 0%, #2d3748 100%)", accent: "#007BFF", accentHover: "#0056B3", bubbleMe: "#D9FDD3", bubbleMeDark: "#2b5278", surfaceLight: { main: "#f8f9fa", container: "#ffffff", header: "#f1f3f5", input: "#ffffff", hover: "#f4f5f7", border: "#dee2e6" }, surfaceDark: { main: "#0e1621", container: "#17212b", header: "#242f3d", input: "#242f3d", hover: "#2b3a4a", border: "#0c1621" } }
+    {
+        name: "Ocean Blue",
+        wallpaper: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+        wallpaperDark: "linear-gradient(135deg, #10243a 0%, #1b3150 100%)",
+        accent: "#4A90E2", accentHover: "#357ABD",
+        accentDark: "#73B5F5", accentHoverDark: "#91C7FA",
+        bubbleMe: "#D6EAF8", bubbleMeDark: "#244B70",
+        surfaceLight: { main: "#eef4ff", container: "#ffffff", header: "#ffffff", input: "#ffffff", hover: "#f3f7fc", border: "#e5ebf3" },
+        surfaceDark: { main: "#0B1521", container: "#132235", header: "#172A3E", input: "#1A3047", hover: "#213B55", border: "#263B50" }
+    },
+    {
+        name: "Forest",
+        wallpaper: "linear-gradient(135deg, #134E5E 0%, #71B280 100%)",
+        wallpaperDark: "linear-gradient(135deg, #0b2b21 0%, #174332 100%)",
+        accent: "#27AE60", accentHover: "#229954",
+        accentDark: "#58D18B", accentHoverDark: "#79DDA3",
+        bubbleMe: "#D5F5E3", bubbleMeDark: "#1F5A43",
+        surfaceLight: { main: "#eefaf3", container: "#ffffff", header: "#ffffff", input: "#ffffff", hover: "#f2faf5", border: "#e2eee7" },
+        surfaceDark: { main: "#0A1712", container: "#14271F", header: "#193126", input: "#1C372B", hover: "#254638", border: "#284638" }
+    },
+    {
+        name: "Sunset",
+        wallpaper: "linear-gradient(135deg, #FF6B6B 0%, #FFA500 50%, #FFE66D 100%)",
+        wallpaperDark: "linear-gradient(135deg, #51251b 0%, #63401f 55%, #3b2e19 100%)",
+        accent: "#E67E22", accentHover: "#D35400",
+        accentDark: "#FFB36B", accentHoverDark: "#FFC58D",
+        bubbleMe: "#FDEBD0", bubbleMeDark: "#69401F",
+        surfaceLight: { main: "#fff5ec", container: "#ffffff", header: "#ffffff", input: "#ffffff", hover: "#fff8f2", border: "#f2e8de" },
+        surfaceDark: { main: "#1A120E", container: "#2A1D16", header: "#38261B", input: "#3D2B1E", hover: "#4C3828", border: "#513A28" }
+    },
+    {
+        name: "Night Sky",
+        wallpaper: "linear-gradient(135deg, #2C3E50 0%, #4CA1AF 100%)",
+        wallpaperDark: "linear-gradient(135deg, #0b1d2b 0%, #153b4c 55%, #1b4058 100%)",
+        accent: "#3498DB", accentHover: "#2980B9",
+        accentDark: "#70C5F2", accentHoverDark: "#94D7F8",
+        bubbleMe: "#AED6F1", bubbleMeDark: "#214B6D",
+        surfaceLight: { main: "#edf5fb", container: "#ffffff", header: "#ffffff", input: "#ffffff", hover: "#f2f8fc", border: "#e1edf4" },
+        surfaceDark: { main: "#0A1621", container: "#142634", header: "#1A3344", input: "#1D3A4D", hover: "#264A5F", border: "#294558" }
+    },
+    {
+        name: "Rose Gold",
+        wallpaper: "linear-gradient(135deg, #E8B4B8 0%, #D4A5A5 50%, #C89696 100%)",
+        wallpaperDark: "linear-gradient(135deg, #321c29 0%, #482630 55%, #3c2029 100%)",
+        accent: "#C0392B", accentHover: "#A93226",
+        accentDark: "#F08D9C", accentHoverDark: "#F4A8B3",
+        bubbleMe: "#FADBD8", bubbleMeDark: "#63313F",
+        surfaceLight: { main: "#fef0f1", container: "#ffffff", header: "#ffffff", input: "#ffffff", hover: "#fff6f6", border: "#f1e4e6" },
+        surfaceDark: { main: "#1A1015", container: "#2A1A21", header: "#37232C", input: "#3B2730", hover: "#4B323D", border: "#513642" }
+    },
+    {
+        name: "Mint",
+        wallpaper: "linear-gradient(135deg, #A8E6CF 0%, #DCEDC1 50%, #FFD3B6 100%)",
+        wallpaperDark: "linear-gradient(135deg, #102c26 0%, #1b4639 55%, #2c4030 100%)",
+        accent: "#16A085", accentHover: "#138D75",
+        accentDark: "#5BD4B7", accentHoverDark: "#7CE3CB",
+        bubbleMe: "#D1F2EB", bubbleMeDark: "#1E5B4D",
+        surfaceLight: { main: "#eefaf6", container: "#ffffff", header: "#ffffff", input: "#ffffff", hover: "#f2fbf8", border: "#e1eee9" },
+        surfaceDark: { main: "#0B1714", container: "#152720", header: "#1D352D", input: "#203D32", hover: "#2A4D40", border: "#2B493D" }
+    },
+    {
+        name: "Purple Haze",
+        wallpaper: "linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%)",
+        wallpaperDark: "linear-gradient(135deg, #21113b 0%, #321b55 55%, #1c1434 100%)",
+        accent: "#8E44AD", accentHover: "#7D3C98",
+        accentDark: "#C39AF0", accentHoverDark: "#D2B1F7",
+        bubbleMe: "#E8DAEF", bubbleMeDark: "#543275",
+        surfaceLight: { main: "#f5f0fc", container: "#ffffff", header: "#ffffff", input: "#ffffff", hover: "#f8f4fd", border: "#ebe4f2" },
+        surfaceDark: { main: "#140E20", container: "#211832", header: "#2D2144", input: "#35264F", hover: "#453260", border: "#4A3762" }
+    },
+    {
+        name: "Classic",
+        wallpaper: "linear-gradient(135deg, #ECE9E6 0%, #FFFFFF 100%)",
+        wallpaperDark: "linear-gradient(135deg, #111b29 0%, #26384a 100%)",
+        accent: "#007BFF", accentHover: "#0056B3",
+        accentDark: "#75B8FF", accentHoverDark: "#95CAFF",
+        bubbleMe: "#D9FDD3", bubbleMeDark: "#274C70",
+        surfaceLight: { main: "#f8f9fa", container: "#ffffff", header: "#ffffff", input: "#ffffff", hover: "#f4f6f8", border: "#e8edf2" },
+        surfaceDark: { main: "#101923", container: "#1A2836", header: "#263747", input: "#2B3D50", hover: "#354B60", border: "#3B4D60" }
+    }
 ];
 
 window.publicKeys = state.publicKeys;

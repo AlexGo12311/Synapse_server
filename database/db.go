@@ -1,9 +1,12 @@
 package database
 
 import (
+	"context"
 	"database/sql"
-	"log"
+	"fmt"
 	"os"
+	"strings"
+	"time"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -12,130 +15,177 @@ type Database struct {
 	DB *sql.DB
 }
 
-// 🆕 ИСПРАВЛЕНО: возвращаем оригинальную сигнатуру New() без параметров
-func New() *Database {
-	// Путь к БД: из переменной окружения или по умолчанию
-	dbPath := os.Getenv("DB_PATH")
+// New opens SQLite with connection-level pragmas and applies idempotent migrations.
+func New() (*Database, error) {
+	dbPath := strings.TrimSpace(os.Getenv("DB_PATH"))
 	if dbPath == "" {
 		dbPath = "chat.db"
 	}
 
-	// 🆕 Подключаем с busy_timeout и WAL режимом прямо в DSN
-	dsn := dbPath + "?_busy_timeout=5000&_journal_mode=WAL&_foreign_keys=ON"
+	separator := "?"
+	if strings.Contains(dbPath, "?") {
+		separator = "&"
+	}
+	dsn := dbPath + separator + "_busy_timeout=5000&_journal_mode=WAL&_foreign_keys=on&_synchronous=NORMAL"
+
 	db, err := sql.Open("sqlite3", dsn)
 	if err != nil {
-		log.Fatal("❌ Failed to open database:", err)
+		return nil, fmt.Errorf("open database: %w", err)
 	}
 
-	// Проверяем подключение
-	if err := db.Ping(); err != nil {
-		log.Fatal("❌ Failed to ping database:", err)
+	db.SetMaxOpenConns(8)
+	db.SetMaxIdleConns(4)
+	db.SetConnMaxIdleTime(5 * time.Minute)
+	db.SetConnMaxLifetime(0)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := db.PingContext(ctx); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("connect to database: %w", err)
 	}
-
-	// 🆕 КРИТИЧНО: включаем WAL режим для параллельного чтения/записи
-	_, err = db.Exec(`PRAGMA journal_mode=WAL;`)
-	if err != nil {
-		log.Printf("⚠️ WAL pragma failed: %v", err)
+	if _, err := db.ExecContext(ctx, "PRAGMA journal_mode=WAL"); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("enable SQLite WAL mode: %w", err)
 	}
-
-	// 🆕 Ждём разблокировки до 5 секунд вместо мгновенного SQLITE_BUSY
-	_, err = db.Exec(`PRAGMA busy_timeout=5000;`)
-	if err != nil {
-		log.Printf("⚠️ busy_timeout pragma failed: %v", err)
-	}
-
-	// 🆕 Включаем foreign keys
-	_, err = db.Exec(`PRAGMA foreign_keys=ON;`)
-	if err != nil {
-		log.Printf("⚠️ foreign_keys pragma failed: %v", err)
-	}
-
-	// 🆕 Оптимизация: синхронизация NORMAL (быстрее чем FULL, безопасно с WAL)
-	_, err = db.Exec(`PRAGMA synchronous=NORMAL;`)
-	if err != nil {
-		log.Printf("⚠️ synchronous pragma failed: %v", err)
-	}
-
-	// 🆕 Увеличиваем пул соединений для параллельных запросов
-	db.SetMaxOpenConns(10)
-	db.SetMaxIdleConns(5)
-	db.SetConnMaxLifetime(0) // Бессрочные соединения
-
-	log.Println("✅ Database initialized with WAL mode and busy_timeout=5000ms")
 
 	d := &Database{DB: db}
-	d.createTables()
-	return d
+	if err := d.createTables(ctx); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("initialize database schema: %w", err)
+	}
+	return d, nil
 }
 
-func (d *Database) createTables() {
-	query := `
-	CREATE TABLE IF NOT EXISTS users (
-		id TEXT PRIMARY KEY,
-		username TEXT UNIQUE,
-		password TEXT,
-		pubkey TEXT,
-		bio TEXT DEFAULT '',
-		location TEXT DEFAULT '',
-		latitude REAL DEFAULT 0,
-		longitude REAL DEFAULT 0,
-		birthday TEXT DEFAULT '',
-		profile_color TEXT DEFAULT ''
-	);
+func (d *Database) createTables(ctx context.Context) error {
+	const schema = `
+CREATE TABLE IF NOT EXISTS users (
+	id TEXT PRIMARY KEY,
+	username TEXT UNIQUE,
+	password TEXT,
+	pubkey TEXT,
+	bio TEXT DEFAULT '',
+	location TEXT DEFAULT '',
+	latitude REAL DEFAULT 0,
+	longitude REAL DEFAULT 0,
+	birthday TEXT DEFAULT '',
+	profile_color TEXT DEFAULT '',
+	avatar_url TEXT DEFAULT ''
+);
 
-	CREATE TABLE IF NOT EXISTS messages (
-		id TEXT PRIMARY KEY,
-		chat_id TEXT,
-		sender TEXT,
-		receiver TEXT,
-		group_id TEXT DEFAULT '',
-		data TEXT,
-		iv TEXT DEFAULT '',
-		key_sender TEXT DEFAULT '',
-		key_receiver TEXT DEFAULT '',
-		created_at INTEGER,
-		status TEXT DEFAULT 'sent',
-		reply_to TEXT DEFAULT ''
-	);
+CREATE TABLE IF NOT EXISTS messages (
+	id TEXT PRIMARY KEY,
+	chat_id TEXT,
+	sender TEXT,
+	receiver TEXT,
+	group_id TEXT DEFAULT '',
+	data TEXT,
+	iv TEXT DEFAULT '',
+	key_sender TEXT DEFAULT '',
+	key_receiver TEXT DEFAULT '',
+	created_at INTEGER,
+	status TEXT DEFAULT 'sent',
+	reply_to TEXT DEFAULT '',
+	forwarded_from TEXT NOT NULL DEFAULT '',
+	forwarded_from_group TEXT NOT NULL DEFAULT ''
+);
 
-	CREATE TABLE IF NOT EXISTS groups (
-		id TEXT PRIMARY KEY,
-		name TEXT NOT NULL,
-		creator_id TEXT NOT NULL,
-		created_at INTEGER,
-		FOREIGN KEY (creator_id) REFERENCES users(id)
-	);
+CREATE TABLE IF NOT EXISTS groups (
+	id TEXT PRIMARY KEY,
+	name TEXT NOT NULL,
+	creator_id TEXT NOT NULL,
+	created_at INTEGER,
+	FOREIGN KEY (creator_id) REFERENCES users(id)
+);
 
-	CREATE TABLE IF NOT EXISTS group_members (
-		group_id TEXT NOT NULL,
-		user_id TEXT NOT NULL,
-		joined_at INTEGER,
-		last_seen_at INTEGER DEFAULT 0,
-		role TEXT DEFAULT 'member',
-		PRIMARY KEY (group_id, user_id),
-		FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
-		FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-	);
+CREATE TABLE IF NOT EXISTS group_members (
+	group_id TEXT NOT NULL,
+	user_id TEXT NOT NULL,
+	joined_at INTEGER,
+	last_seen_at INTEGER DEFAULT 0,
+	role TEXT DEFAULT 'member',
+	PRIMARY KEY (group_id, user_id),
+	FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
+	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
 
-	CREATE INDEX IF NOT EXISTS idx_messages_group ON messages(group_id);
-	CREATE INDEX IF NOT EXISTS idx_messages_chat ON messages(chat_id);
-	CREATE INDEX IF NOT EXISTS idx_group_members_user ON group_members(user_id);
-	`
+CREATE TABLE IF NOT EXISTS user_chat_preferences (
+	user_id TEXT NOT NULL,
+	chat_id TEXT NOT NULL,
+	wallpaper TEXT NOT NULL DEFAULT '',
+	updated_at INTEGER NOT NULL,
+	PRIMARY KEY (user_id, chat_id),
+	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+`
+	if _, err := d.DB.ExecContext(ctx, schema); err != nil {
+		return err
+	}
 
-	_, err := d.DB.Exec(query)
+	// Repeatable migrations preserve databases created by previous releases.
+	migrations := []struct{ table, column, definition string }{
+		{"group_members", "last_seen_at", "INTEGER DEFAULT 0"},
+		{"messages", "forwarded_from", "TEXT NOT NULL DEFAULT ''"},
+		{"messages", "forwarded_from_group", "TEXT NOT NULL DEFAULT ''"},
+		{"users", "avatar_url", "TEXT DEFAULT ''"},
+	}
+	for _, migration := range migrations {
+		if err := ensureColumn(ctx, d.DB, migration.table, migration.column, migration.definition); err != nil {
+			return err
+		}
+	}
+
+	indexes := []string{
+		"CREATE INDEX IF NOT EXISTS idx_messages_group ON messages(group_id)",
+		"CREATE INDEX IF NOT EXISTS idx_messages_chat ON messages(chat_id)",
+		"CREATE INDEX IF NOT EXISTS idx_messages_group_created ON messages(group_id, created_at DESC)",
+		"CREATE INDEX IF NOT EXISTS idx_messages_chat_created ON messages(chat_id, created_at DESC)",
+		"CREATE INDEX IF NOT EXISTS idx_messages_receiver_status ON messages(receiver, status)",
+		"CREATE INDEX IF NOT EXISTS idx_group_members_user ON group_members(user_id)",
+	}
+	for _, query := range indexes {
+		if _, err := d.DB.ExecContext(ctx, query); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func ensureColumn(ctx context.Context, db *sql.DB, table, column, definition string) error {
+	rows, err := db.QueryContext(ctx, "PRAGMA table_info("+table+")")
 	if err != nil {
-		log.Fatal("❌ Failed to create tables:", err)
+		return err
 	}
-
-	// 🆕 Миграция: добавляем last_seen_at если его нет (для старых БД)
-	d.DB.Exec(`ALTER TABLE group_members ADD COLUMN last_seen_at INTEGER DEFAULT 0`)
-	// Игнорируем ошибку если колонка уже есть
-
-	log.Println("✅ Database tables created/verified")
+	found := false
+	for rows.Next() {
+		var cid, notNull, primaryKey int
+		var name, dataType string
+		var defaultValue sql.NullString
+		if err := rows.Scan(&cid, &name, &dataType, &notNull, &defaultValue, &primaryKey); err != nil {
+			_ = rows.Close()
+			return err
+		}
+		if name == column {
+			found = true
+		}
+	}
+	if err := rows.Err(); err != nil {
+		_ = rows.Close()
+		return err
+	}
+	if err := rows.Close(); err != nil {
+		return err
+	}
+	if found {
+		return nil
+	}
+	_, err = db.ExecContext(ctx, "ALTER TABLE "+table+" ADD COLUMN "+column+" "+definition)
+	return err
 }
 
-func (d *Database) Close() {
-	if d.DB != nil {
-		d.DB.Close()
+func (d *Database) Close() error {
+	if d == nil || d.DB == nil {
+		return nil
 	}
+	return d.DB.Close()
 }

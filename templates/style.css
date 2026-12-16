@@ -1,5 +1,5 @@
 body { 
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
     margin: 0; 
     padding: 0;
     background: var(--surface-main, #f0f2f5); 
@@ -13,19 +13,19 @@ body {
 :root {
     --accent-color: #007bff;
     --accent-color-hover: #0056b3;
-    --chat-bg: #e5ddd5;
-    --bubble-me: #d9fdd3;
+    --chat-bg: #f7faff;
+    --bubble-me: #eaf3ff;
     --bubble-other: #ffffff;
     --text-color: #111b21;
     --secondary-text: #667781;
     
-    --surface-main: #f0f2f5;
+    --surface-main: #ffffff;
     --surface-container: #ffffff;
-    --surface-header: #f8f9fa;
+    --surface-header: #ffffff;
     --surface-input: #ffffff;
-    --surface-hover: #f8f9fa;
+    --surface-hover: #f6f9fd;
     --surface-elevated: #ffffff;
-    --surface-border: #e0e0e0;
+    --surface-border: #edf1f6;
     
     --sidebar-bg: var(--surface-container);
     --border-color: var(--surface-border);
@@ -44,32 +44,8 @@ body {
 body.dark-theme {
     background: var(--surface-main);
     color: var(--text-color);
-    
-    --accent-color: #5ca8f5;
-    --accent-color-hover: #4a95e2;
-    --chat-bg: var(--surface-main);
-    --bubble-me: #2b5278;
-    --bubble-other: #182533;
-    --text-color: #ffffff;
-    --secondary-text: #6c7883;
-    
-    --surface-main: #0e1621;
-    --surface-container: #17212b;
-    --surface-header: #242f3d;
-    --surface-input: #242f3d;
-    --surface-hover: #2b3a4a;
-    --surface-elevated: #17212b;
-    --surface-border: #0c1621;
-    
-    --sidebar-bg: var(--surface-container);
-    --border-color: var(--surface-border);
-    --header-bg: var(--surface-header);
-    --input-bg: var(--surface-input);
-    --hover-bg: var(--surface-hover);
-    --panel-bg: var(--surface-elevated);
-    --system-text: #8a9ba8;
+    color-scheme: dark;
 }
-
 body.dark-theme #authScreen {
     background: var(--surface-container);
     color: white;
@@ -1207,8 +1183,8 @@ body.dark-theme .warning-text {
     transition: opacity 0.2s;
     position: relative;
     cursor: default;
-    user-select: none;
-    -webkit-user-select: none;
+    user-select: text;
+    -webkit-user-select: text;
     overflow: visible;
 }
 
@@ -3570,4 +3546,1802 @@ body.dark-theme .profile-map-edit .leaflet-marker-icon {
 
 .chat-header-name.clickable:hover {
     opacity: 0.7;
+}
+
+/* ===== Modern glass surfaces and motion ===== */
+:root {
+    --glass-surface: color-mix(in srgb, var(--surface-container) 82%, transparent);
+    --glass-border: color-mix(in srgb, var(--surface-border) 72%, transparent);
+    --glass-shadow: 0 16px 48px rgba(15, 23, 42, .12);
+}
+
+.sidebar,
+.chat-header,
+.input-area,
+.new-chat-modal,
+.create-group-modal,
+.group-info-view {
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    backdrop-filter: blur(22px) saturate(145%);
+}
+
+.sidebar {
+    background: var(--glass-surface);
+    border-right: 1px solid var(--glass-border);
+}
+
+.chat-header,
+.input-area {
+    background: var(--glass-surface);
+    border-color: var(--glass-border);
+}
+
+.new-chat-modal,
+.create-group-modal {
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+}
+
+.icon-btn,
+.new-chat-btn,
+.new-group-btn,
+.tab-btn,
+.user-item,
+.group-item,
+.profile-btn {
+    transition:
+        transform .22s cubic-bezier(.2,.8,.2,1),
+        background-color .22s ease,
+        border-color .22s ease,
+        box-shadow .22s ease,
+        color .22s ease;
+}
+
+.icon-btn:hover,
+.new-chat-btn:hover,
+.new-group-btn:hover,
+.profile-btn:hover {
+    transform: translateY(-1px);
+}
+
+.user-item:hover,
+.group-item:hover {
+    transform: translateX(2px);
+}
+
+.ui-icon {
+    width: 18px;
+    height: 18px;
+    display: block;
+    flex: 0 0 auto;
+}
+
+.tab-icon .ui-icon,
+.welcome-icon .ui-icon,
+.welcome-action-icon .ui-icon,
+.keys-icon .ui-icon {
+    width: 1.35em;
+    height: 1.35em;
+}
+
+.search-icon .ui-icon {
+    width: 17px;
+    height: 17px;
+}
+
+/* User wallpaper is the actual chat-list background: no white wash, no scrolling with messages. */
+#log.has-wallpaper {
+    isolation: isolate;
+    background-color: transparent;
+    background-image: var(--chat-wallpaper-image);
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+#log.has-wallpaper::before {
+    content: none;
+    display: none;
+}
+
+#log.has-wallpaper .bubble {
+    background: color-mix(in srgb, var(--surface-container) 80%, transparent);
+    border: 1px solid color-mix(in srgb, var(--surface-border) 65%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    backdrop-filter: blur(16px) saturate(145%);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, .10);
+}
+
+#log.has-wallpaper .message-row.me .bubble {
+    background: color-mix(in srgb, var(--bubble-me) 82%, transparent);
+}
+
+.message-row {
+    animation: synapseMessageIn .22s cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes synapseMessageIn {
+    from { opacity: 0; transform: translateY(7px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.message-row .forward-btn {
+    position: absolute;
+    top: 50%;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--secondary-text);
+    background: var(--glass-surface);
+    box-shadow: 0 2px 8px rgba(0,0,0,.14);
+    cursor: pointer;
+    opacity: 0;
+    z-index: 10;
+    transform: translateY(-50%);
+    transition: opacity .18s ease, transform .18s ease, color .18s ease, background .18s ease;
+}
+
+.message-row.me .forward-btn { left: 52px; }
+.message-row.other .forward-btn,
+.message-row.group-other .forward-btn { right: 52px; }
+
+.message-row .forward-btn .ui-icon { width: 15px; height: 15px; }
+
+@media (hover: hover) {
+    .message-row:hover .forward-btn,
+    .message-row:hover .reply-btn { opacity: 1; }
+    .message-row .forward-btn:hover {
+        color: #fff;
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+        transform: translateY(-50%) scale(1.08);
+    }
+}
+
+@media (hover: none) {
+    .message-row .forward-btn,
+    .message-row .reply-btn { opacity: .78; }
+}
+
+.forwarded-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 7px;
+    color: var(--secondary-text);
+    font-size: 11px;
+    font-style: italic;
+    letter-spacing: .01em;
+}
+
+.wallpaper-modal,
+.forward-modal {
+    max-width: 460px;
+}
+
+.wallpaper-modal-body,
+.forward-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    color: var(--text-color);
+}
+
+.wallpaper-modal-body p,
+.forward-modal-description {
+    margin: 0 0 4px;
+    color: var(--secondary-text);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.wallpaper-status,
+.forward-status {
+    min-height: 18px;
+    color: var(--secondary-text);
+    font-size: 12px;
+}
+
+.wallpaper-status.error,
+.forward-status.error { color: #e05252; }
+
+.wallpaper-hint {
+    font-size: 11px !important;
+    opacity: .8;
+}
+
+.forward-group-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 300px;
+    overflow: auto;
+}
+
+.forward-group-option {
+    display: grid;
+    grid-template-columns: 18px minmax(0,1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface-container) 88%, transparent);
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.forward-group-option:hover {
+    border-color: var(--accent-color);
+    transform: translateY(-1px);
+}
+
+.forward-group-option input {
+    accent-color: var(--accent-color);
+}
+
+.forward-group-option span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.forward-group-option small {
+    color: var(--secondary-text);
+    font-size: 11px;
+}
+
+.forward-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    padding-top: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* Group messages use the same reply affordance as personal conversations. */
+.message-row.group-other .reply-btn { right: 16px; }
+
+.ui-icon-prefix,
+.group-info-action-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    margin-right: .42rem;
+}
+
+.ui-icon-prefix .ui-icon,
+.group-info-action-icon .ui-icon { width: 16px; height: 16px; }
+
+.group-info-avatar .ui-icon { width: 44px; height: 44px; }
+
+/* Profile photos shared between contacts and the profile editor. */
+.avatar,
+.profile-avatar {
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+.avatar.has-avatar-photo,
+.profile-avatar.has-avatar-photo {
+    color: transparent;
+    text-shadow: none;
+}
+.profile-avatar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+.profile-avatar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.avatar-edit-btn,
+.avatar-remove-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-surface);
+    color: var(--text-color);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.avatar-edit-btn:hover,
+.avatar-remove-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .12);
+}
+.avatar-remove-btn {
+    color: #d65b63;
+    border-color: color-mix(in srgb, #d65b63 38%, transparent);
+}
+
+
+/* Home hero: restore the original message emoji with a soft blooming glow. */
+.welcome-icon {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    font-size: 68px;
+    line-height: 1;
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent-color) 45%, transparent));
+}
+.welcome-icon::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -24px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent-color) 36%, transparent) 0%, color-mix(in srgb, var(--accent-color) 17%, transparent) 38%, transparent 72%);
+    filter: blur(13px);
+    opacity: .95;
+    animation: welcomeBloom 3.8s ease-in-out infinite;
+}
+@keyframes welcomeBloom {
+    0%, 100% { transform: scale(.88); opacity: .62; }
+    50% { transform: scale(1.13); opacity: 1; }
+}
+
+/* More balanced icons and softer, rounded glass controls. */
+.tab-btn {
+    border-radius: 16px;
+}
+.tab-icon {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+.tab-icon .ui-icon {
+    width: 21px;
+    height: 21px;
+    transform: none;
+    flex: 0 0 21px;
+}
+#tab-settings .tab-icon .ui-icon {
+    width: 22px;
+    height: 22px;
+}
+.user-item,
+.group-item {
+    margin: 4px 8px;
+    width: calc(100% - 16px);
+    border: 1px solid transparent;
+    border-radius: 16px;
+    overflow: hidden;
+}
+.user-item.active,
+.group-item.active {
+    border-color: color-mix(in srgb, var(--accent-color) 22%, transparent);
+    border-left-width: 1px;
+    padding-left: 16px;
+}
+.profile-btn,
+.group-info-action-btn,
+#sendBtn,
+.new-chat-btn,
+.new-group-btn,
+.welcome-action-btn,
+.settings-close,
+.btn-login,
+.btn-register {
+    border-radius: 15px;
+}
+.icon-btn {
+    border-radius: 13px;
+    overflow: hidden;
+}
+.input-area input,
+.profile-input,
+.profile-bio-edit,
+#searchInput,
+#newChatSearchInput {
+    border-radius: 15px;
+}
+.sidebar,
+.chat-header,
+.input-area,
+.settings-panel,
+.tab-pane,
+.profile-view,
+.new-chat-modal,
+.create-group-modal {
+    background-color: color-mix(in srgb, var(--surface-container) 86%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    backdrop-filter: blur(20px) saturate(145%);
+}
+
+
+/* Amini light refresh: crisp white surfaces, balanced navigation, and Manrope. */
+body, button, input, textarea, select {
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+body:not(.dark-theme) {
+    background: #ffffff;
+}
+body:not(.dark-theme) #chatScreen,
+body:not(.dark-theme) .sidebar,
+body:not(.dark-theme) .chat-area,
+body:not(.dark-theme) .sidebar-content,
+body:not(.dark-theme) .tab-pane,
+body:not(.dark-theme) .settings-inline,
+body:not(.dark-theme) .chat-header,
+body:not(.dark-theme) .input-area,
+body:not(.dark-theme) .new-chat-modal,
+body:not(.dark-theme) .create-group-modal {
+    background-color: #ffffff;
+}
+body:not(.dark-theme) .tabbar {
+    background: #ffffff;
+    border-top-color: #edf1f6;
+    box-shadow: 0 -5px 18px rgba(28, 54, 91, .035);
+}
+body:not(.dark-theme) .sidebar {
+    border-right-color: #edf1f6;
+}
+.tabbar {
+    align-items: stretch;
+    padding: 7px 8px max(8px, env(safe-area-inset-bottom));
+    gap: 6px;
+}
+.tab-btn {
+    min-height: 58px;
+    gap: 5px;
+    padding: 8px 5px;
+    border-radius: 14px;
+    color: #78889a;
+}
+.tab-btn.active {
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 7%, #ffffff);
+}
+.tab-btn.active::after {
+    width: 20px;
+    height: 3px;
+    top: 0;
+    border-radius: 0 0 4px 4px;
+}
+.tab-icon {
+    width: 26px;
+    height: 26px;
+}
+.tab-icon .ui-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+}
+.tab-label {
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0;
+}
+.new-group-btn .ui-icon {
+    width: 18px;
+    height: 18px;
+}
+.ui-icon-prefix {
+    width: 21px;
+    height: 21px;
+    margin-right: 9px;
+    color: var(--accent-color);
+}
+.ui-icon-prefix .ui-icon {
+    width: 21px;
+    height: 21px;
+}
+.create-group-header h3,
+.new-chat-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Manrope", sans-serif;
+    font-weight: 700;
+}
+.settings-attribution {
+    margin: -8px 0 4px;
+    padding: 0 12px 12px;
+    text-align: center;
+    color: #9aa8b7;
+    font-size: 10px;
+    letter-spacing: .01em;
+}
+.settings-attribution a {
+    color: #7f91a5;
+    text-decoration: underline;
+    text-decoration-color: #cbd5e1;
+    text-underline-offset: 2px;
+}
+.settings-attribution a:hover {
+    color: var(--accent-color);
+}
+
+
+/* Theme-aware dark appearance: all eight palettes share contrast and spacing rules. */
+body.dark-theme #authScreen {
+    border: 1px solid var(--surface-border);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .34);
+}
+body.dark-theme #authScreen input,
+body.dark-theme .search-container input,
+body.dark-theme .new-chat-search input,
+body.dark-theme .create-group-search input,
+body.dark-theme .input-area input,
+body.dark-theme .profile-input,
+body.dark-theme .profile-bio-edit,
+body.dark-theme #chatSearchInput {
+    color: var(--text-color);
+    background: var(--surface-input);
+    border-color: var(--surface-border);
+}
+body.dark-theme #authScreen input::placeholder,
+body.dark-theme input::placeholder,
+body.dark-theme textarea::placeholder {
+    color: var(--secondary-text);
+    opacity: .8;
+}
+body.dark-theme .sidebar-user-header,
+body.dark-theme .search-container,
+body.dark-theme .tabbar,
+body.dark-theme .chat-header,
+body.dark-theme .input-area,
+body.dark-theme .settings-inline,
+body.dark-theme .tab-pane,
+body.dark-theme .profile-view,
+body.dark-theme .new-chat-modal,
+body.dark-theme .create-group-modal {
+    background: var(--surface-container);
+    border-color: var(--surface-border);
+}
+body.dark-theme .sidebar,
+body.dark-theme .sidebar-content,
+body.dark-theme #chatScreen {
+    background: var(--surface-main);
+}
+body.dark-theme .system-box {
+    background: color-mix(in srgb, var(--surface-container) 92%, transparent);
+    color: var(--system-text);
+    border: 1px solid var(--surface-border);
+}
+body.dark-theme .system-row.key-exchange .system-box {
+    background: color-mix(in srgb, var(--surface-container) 82%, var(--accent-color) 18%);
+    color: var(--text-color);
+    border-color: color-mix(in srgb, var(--accent-color) 48%, var(--surface-border));
+    box-shadow: 0 8px 26px rgba(0, 0, 0, .22);
+}
+body.dark-theme .system-row.key-exchange .system-box:hover {
+    background: color-mix(in srgb, var(--surface-hover) 76%, var(--accent-color) 24%);
+    border-color: var(--accent-color);
+}
+body.dark-theme .message-row.other .bubble,
+body.dark-theme .message-row.group-other .bubble {
+    background: var(--bubble-other);
+    color: var(--text-color);
+    border: 1px solid color-mix(in srgb, var(--surface-border) 72%, transparent);
+}
+body.dark-theme .message-row.me .bubble {
+    background: var(--bubble-me);
+    color: #F7FAFD;
+}
+body.dark-theme .user-item:hover,
+body.dark-theme .group-item:hover {
+    background: var(--surface-hover);
+}
+body.dark-theme .tabbar {
+    box-shadow: 0 -7px 22px rgba(0, 0, 0, .16);
+}
+body.dark-theme .tab-btn {
+    color: #9BAABD;
+}
+body.dark-theme .tab-btn.active,
+body.dark-theme .tab-btn:hover {
+    color: #E8EFF7;
+    background: #293849;
+}
+body.dark-theme .tab-btn.active::after {
+    background: #9AAFC4;
+}
+body.dark-theme .settings-section,
+body.dark-theme .keys-warning,
+body.dark-theme .keys-fingerprint-container,
+body.dark-theme .welcome-action-btn,
+body.dark-theme .forward-group-option {
+    border-color: var(--surface-border);
+}
+body.dark-theme .keys-warning {
+    background: color-mix(in srgb, var(--surface-container) 84%, #E3A93B 16%);
+}
+body.dark-theme .warning-text {
+    color: #F2C878;
+}
+body.dark-theme .keys-fingerprint-container {
+    background: color-mix(in srgb, var(--surface-container) 76%, var(--accent-color) 24%);
+}
+body.dark-theme .welcome-action-btn,
+body.dark-theme .forward-group-option {
+    background: color-mix(in srgb, var(--surface-container) 90%, transparent);
+    color: var(--text-color);
+}
+body.dark-theme .welcome-action-btn:hover,
+body.dark-theme .forward-group-option:hover {
+    background: var(--surface-hover);
+}
+body.dark-theme .profile-view,
+body.dark-theme .new-chat-modal,
+body.dark-theme .create-group-modal {
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .42);
+}
+body.dark-theme .profile-field,
+body.dark-theme .settings-section,
+body.dark-theme .group-info-section {
+    border-color: var(--surface-border);
+}
+body.dark-theme .presence-indicator {
+    border-color: var(--surface-container);
+}
+body.dark-theme .reply-preview {
+    background: var(--surface-header);
+    border-color: var(--surface-border);
+}
+body.dark-theme .search-clear,
+body.dark-theme .chat-search-nav {
+    color: var(--secondary-text);
+}
+
+/* Keep the account header calm while restoring themed interaction accents. */
+.sidebar-user-header {
+    background: var(--surface-container);
+}
+body.dark-theme .sidebar-user-header {
+    background: var(--surface-container);
+    border-bottom-color: var(--surface-border);
+}
+
+/* Theme preview labels remain readable on both pastel and dark swatches. */
+.theme-card {
+    color: #233247;
+    text-shadow: none;
+}
+.theme-card .theme-name {
+    color: #233247;
+    font-weight: 700;
+    text-shadow: none;
+}
+body.dark-theme .theme-card,
+body.dark-theme .theme-card .theme-name {
+    color: #F1F5F9;
+    text-shadow: none;
+}
+.theme-preview-bubble {
+    text-shadow: none;
+}
+
+/* The active tab uses the currently selected theme accent in light and dark modes. */
+.tab-btn:hover {
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 7%, var(--surface-container));
+}
+.tab-btn.active,
+body.dark-theme .tab-btn.active {
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 15%, var(--surface-container));
+}
+.tab-btn.active::after,
+body.dark-theme .tab-btn.active::after {
+    background: var(--accent-color);
+}
+body.dark-theme .tab-btn {
+    color: var(--secondary-text);
+}
+body.dark-theme .tab-btn:hover {
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 10%, var(--surface-container));
+}
+
+/* New conversation is the primary sidebar action and keeps the selected theme accent. */
+.new-chat-btn,
+body.dark-theme .new-chat-btn {
+    color: #FFFFFF;
+    background: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--accent-color) 24%, transparent);
+}
+.new-chat-btn:hover,
+body.dark-theme .new-chat-btn:hover {
+    color: #FFFFFF;
+    background: var(--accent-color-hover);
+    border-color: var(--accent-color-hover);
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--accent-color) 32%, transparent);
+    transform: translateY(-1px);
+}
+.new-chat-btn:active,
+body.dark-theme .new-chat-btn:active {
+    background: var(--accent-color-hover);
+}
+.new-group-btn {
+    color: var(--secondary-text);
+    background: var(--surface-hover);
+    border-color: var(--surface-border);
+    box-shadow: none;
+}
+.new-group-btn:hover {
+    color: var(--text-color);
+    background: var(--surface-hover);
+    border-color: var(--surface-border);
+    box-shadow: none;
+}
+
+/* Bare lock glyph: no badge or dark tile behind it, aligned with the label baseline. */
+.key-exchange-icon {
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+    align-items: center;
+    justify-content: center;
+    vertical-align: -3px;
+    margin-right: 7px;
+    color: var(--accent-color);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    flex: 0 0 16px;
+}
+.key-exchange-icon .ui-icon {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    stroke: none;
+}
+.key-exchange-title {
+    display: inline;
+    line-height: 1.35;
+    vertical-align: middle;
+    font-weight: 700;
+    letter-spacing: .01em;
+}
+
+
+/* Short, centered dividers between adjacent conversation rows.
+   The selected row sits above neighboring dividers and keeps a clean accent surface. */
+#usersList > .user-item,
+#usersList > .group-item {
+    position: relative;
+}
+#usersList > .user-item:not(.active):not(:last-child)::after,
+#usersList > .group-item:not(.active):not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: calc(100% - 52px);
+    height: 1px;
+    transform: translateX(-50%);
+    background: color-mix(in srgb, var(--surface-border) 82%, transparent);
+    pointer-events: none;
+    opacity: .9;
+    z-index: 0;
+}
+#usersList > .user-item.active,
+#usersList > .group-item.active {
+    z-index: 1;
+    background: color-mix(in srgb, var(--accent-color) 13%, var(--surface-container));
+}
+#usersList > .user-item.active::after,
+#usersList > .group-item.active::after {
+    display: none;
+}
+/* Also hide the divider immediately before the selected row so the accent highlight reads as one surface. */
+#usersList > .user-item:has(+ .user-item.active, + .group-item.active)::after,
+#usersList > .group-item:has(+ .user-item.active, + .group-item.active)::after {
+    display: none;
+}
+body.dark-theme #usersList > .user-item:not(.active):not(:last-child)::after,
+body.dark-theme #usersList > .group-item:not(.active):not(:last-child)::after {
+    background: color-mix(in srgb, var(--surface-border) 88%, transparent);
+}
+
+/* Theme cards should lift individually; their parent settings section stays unchanged. */
+body.dark-theme .settings-section:hover {
+    background: transparent;
+}
+body.dark-theme .themes-grid,
+body.dark-theme .theme-card {
+    filter: none;
+}
+body.dark-theme .theme-card:hover {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .28);
+}
+
+
+/* Soft pastel accent for the account controls and navigation.
+   Mixes with the current theme accent, so every palette stays consistent. */
+.sidebar-user-header {
+    background: color-mix(in srgb, var(--accent-color) 6%, var(--surface-container));
+    border-bottom-color: color-mix(in srgb, var(--accent-color) 13%, var(--surface-border));
+}
+.new-chat-btn,
+.new-group-btn,
+body.dark-theme .new-chat-btn,
+body.dark-theme .new-group-btn {
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 14%, var(--surface-container));
+    border: 1px solid color-mix(in srgb, var(--accent-color) 22%, var(--surface-border));
+    box-shadow: none;
+}
+.new-chat-btn:hover,
+.new-group-btn:hover,
+body.dark-theme .new-chat-btn:hover,
+body.dark-theme .new-group-btn:hover {
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 22%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--accent-color) 34%, var(--surface-border));
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-color) 12%, transparent);
+}
+.tabbar {
+    background: color-mix(in srgb, var(--accent-color) 5%, var(--surface-container));
+    border-top-color: color-mix(in srgb, var(--accent-color) 13%, var(--surface-border));
+}
+.tab-btn.active,
+body.dark-theme .tab-btn.active {
+    background: color-mix(in srgb, var(--accent-color) 14%, var(--surface-container));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 12%, transparent);
+}
+.tab-btn:hover {
+    background: color-mix(in srgb, var(--accent-color) 9%, var(--surface-container));
+}
+body.dark-theme .sidebar-user-header {
+    background: color-mix(in srgb, var(--accent-color) 11%, var(--surface-container));
+    border-bottom-color: color-mix(in srgb, var(--accent-color) 20%, var(--surface-border));
+}
+body.dark-theme .tabbar {
+    background: color-mix(in srgb, var(--accent-color) 8%, var(--surface-container));
+    border-top-color: color-mix(in srgb, var(--accent-color) 18%, var(--surface-border));
+}
+body.dark-theme .tab-btn.active {
+    background: color-mix(in srgb, var(--accent-color) 19%, var(--surface-container));
+}
+
+/* Compact floating message composer, detached from the chat window edges. */
+#log {
+    padding-bottom: calc(126px + env(safe-area-inset-bottom));
+}
+.input-area {
+    position: absolute;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(900px, calc(100% - 48px));
+    box-sizing: border-box;
+    min-height: 58px;
+    margin: 0;
+    padding: 7px 8px 7px 14px;
+    gap: 8px;
+    border: 1px solid var(--glass-border);
+    border-radius: 30px;
+    background: color-mix(in srgb, var(--surface-container) 88%, transparent);
+    box-shadow: 0 12px 34px rgba(15, 23, 42, .16);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+    z-index: 30;
+}
+.input-area input,
+body.dark-theme .input-area input {
+    min-width: 0;
+    height: 42px;
+    box-sizing: border-box;
+    padding: 9px 13px;
+    border: 1px solid transparent;
+    border-radius: 22px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 14px;
+}
+.input-area input:focus,
+body.dark-theme .input-area input:focus {
+    border-color: color-mix(in srgb, var(--accent-color) 32%, transparent);
+    background: color-mix(in srgb, var(--surface-input) 70%, transparent);
+    box-shadow: none;
+}
+.input-area #sendBtn {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    background: var(--accent-color);
+    color: #fff;
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--accent-color) 24%, transparent);
+}
+.input-area #sendBtn .send-btn-icon {
+    width: 19px;
+    height: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.input-area #sendBtn .send-btn-icon .ui-icon {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    fill: none;
+}
+.input-area #sendBtn:hover:not(:disabled) {
+    background: var(--accent-color-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--accent-color) 30%, transparent);
+}
+.input-area #sendBtn:disabled {
+    opacity: .48;
+    box-shadow: none;
+}
+#replyPreview {
+    position: absolute;
+    left: 50%;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 66px);
+    transform: translateX(-50%);
+    width: min(900px, calc(100% - 48px));
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    z-index: 29;
+}
+#replyPreview .reply-preview-content {
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .10);
+}
+body.dark-theme .input-area {
+    background: color-mix(in srgb, var(--surface-container) 92%, transparent);
+    border-color: color-mix(in srgb, var(--surface-border) 82%, transparent);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, .28);
+}
+body.dark-theme #replyPreview .reply-preview-content {
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .24);
+}
+@media (max-width: 640px) {
+    .input-area {
+        width: calc(100% - 24px);
+        bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    #replyPreview {
+        width: calc(100% - 24px);
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + 66px);
+    }
+    #log {
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-bottom: calc(122px + env(safe-area-inset-bottom));
+    }
+}
+
+
+/* Final polish: even conversation rows, pastel navigation, and a tighter composer. */
+#usersList > .user-item,
+#usersList > .group-item {
+    box-sizing: border-box;
+    width: calc(100% - 16px);
+    min-height: 76px;
+    margin: 0 8px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    background: transparent;
+    overflow: hidden;
+    transform: none;
+    transition:
+        background-color .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease,
+        color .18s ease;
+}
+#usersList > .user-item .user-item-content,
+#usersList > .group-item .group-item-content {
+    align-self: center;
+    justify-content: center;
+    min-width: 0;
+    gap: 3px;
+}
+#usersList > .user-item .user-item-top,
+#usersList > .group-item .group-item-top {
+    min-height: 20px;
+    align-items: center;
+}
+#usersList > .user-item .user-item-preview {
+    align-items: center;
+    min-height: 18px;
+    line-height: 1.35;
+}
+#usersList > .group-item .group-item-members {
+    display: block;
+    line-height: 1.35;
+    max-height: 34px;
+}
+#usersList > .user-item:hover,
+#usersList > .group-item:hover {
+    z-index: 1;
+    background: color-mix(in srgb, var(--accent-color) 8%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--accent-color) 12%, var(--surface-border));
+    box-shadow: none;
+    transform: none;
+}
+#usersList > .user-item.active,
+#usersList > .group-item.active {
+    z-index: 2;
+    background: color-mix(in srgb, var(--accent-color) 14%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--accent-color) 24%, var(--surface-border));
+    padding-left: 14px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 5%, transparent);
+}
+#usersList > .user-item:not(:hover):not(.active)::after,
+#usersList > .group-item:not(:hover):not(.active)::after {
+    width: calc(100% - 48px);
+    opacity: .78;
+}
+#usersList > .user-item:hover::after,
+#usersList > .group-item:hover::after,
+#usersList > .user-item.active::after,
+#usersList > .group-item.active::after,
+#usersList > .user-item:has(+ .user-item:hover, + .group-item:hover)::after,
+#usersList > .group-item:has(+ .user-item:hover, + .group-item:hover)::after,
+#usersList > .user-item:has(+ .user-item.active, + .group-item.active)::after,
+#usersList > .group-item:has(+ .user-item.active, + .group-item.active)::after {
+    display: none;
+}
+body.dark-theme #usersList > .user-item:hover,
+body.dark-theme #usersList > .group-item:hover {
+    background: color-mix(in srgb, var(--accent-color) 15%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--accent-color) 26%, var(--surface-border));
+}
+body.dark-theme #usersList > .user-item.active,
+body.dark-theme #usersList > .group-item.active {
+    background: color-mix(in srgb, var(--accent-color) 20%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--accent-color) 34%, var(--surface-border));
+}
+@media (max-width: 640px) {
+    #usersList > .user-item,
+    #usersList > .group-item {
+        width: calc(100% - 12px);
+        margin: 0 6px;
+        padding: 9px 12px;
+        min-height: 72px;
+    }
+}
+
+/* Give the bottom navigation a visible but delicate pastel tint. */
+.tabbar {
+    background: color-mix(in srgb, var(--accent-color) 8%, var(--surface-container));
+    border-top-color: color-mix(in srgb, var(--accent-color) 15%, var(--surface-border));
+}
+.tab-btn.active,
+body.dark-theme .tab-btn.active {
+    background: color-mix(in srgb, var(--accent-color) 13%, var(--surface-container));
+}
+body.dark-theme .tabbar {
+    background: color-mix(in srgb, var(--accent-color) 10%, var(--surface-container));
+    border-top-color: color-mix(in srgb, var(--accent-color) 20%, var(--surface-border));
+}
+body.dark-theme .tab-btn.active {
+    background: color-mix(in srgb, var(--accent-color) 17%, var(--surface-container));
+}
+
+/* Restore the bright accent circle for the New conversation plus button. */
+#newChatBtn,
+body.dark-theme #newChatBtn {
+    color: #FFFFFF;
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    box-shadow: 0 2px 9px color-mix(in srgb, var(--accent-color) 34%, transparent);
+}
+#newChatBtn .ui-icon {
+    color: #FFFFFF;
+    stroke: currentColor;
+}
+#newChatBtn:hover,
+body.dark-theme #newChatBtn:hover {
+    color: #FFFFFF;
+    background: var(--accent-color-hover);
+    border-color: var(--accent-color-hover);
+    box-shadow: 0 4px 13px color-mix(in srgb, var(--accent-color) 42%, transparent);
+}
+
+/* Slightly smaller floating composer, keeping the same detached glass look. */
+#log {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom));
+}
+.input-area {
+    min-height: 52px;
+    padding: 6px 7px 6px 12px;
+    gap: 7px;
+}
+.input-area input,
+body.dark-theme .input-area input {
+    height: 38px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+}
+.input-area #sendBtn {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+}
+.input-area #sendBtn .send-btn-icon,
+.input-area #sendBtn .send-btn-icon .ui-icon {
+    width: 18px;
+    height: 18px;
+}
+#replyPreview {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 60px);
+}
+@media (max-width: 640px) {
+    #log {
+        padding-bottom: calc(110px + env(safe-area-inset-bottom));
+    }
+    #replyPreview {
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+    }
+}
+
+
+/* Requested final chat polish: wallpaper clarity, calm hover, tinted tab surface and a smaller blurred composer. */
+
+/* Match the account strip: tint the entire tab bar, not only individual tabs. */
+body:not(.dark-theme) .tabbar {
+    background: color-mix(in srgb, var(--accent-color) 6%, var(--surface-container));
+    border-top-color: color-mix(in srgb, var(--accent-color) 13%, var(--surface-border));
+    box-shadow: 0 -5px 18px color-mix(in srgb, var(--accent-color) 4%, transparent);
+}
+body.dark-theme .tabbar {
+    background: color-mix(in srgb, var(--accent-color) 11%, var(--surface-container));
+    border-top-color: color-mix(in srgb, var(--accent-color) 21%, var(--surface-border));
+    box-shadow: 0 -7px 22px rgba(0, 0, 0, .16);
+}
+
+/* Hover is intentionally quiet: only the selected conversation has an accent fill. */
+#usersList > .user-item:not(.active):hover,
+#usersList > .group-item:not(.active):hover {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+}
+body.dark-theme #usersList > .user-item:not(.active):hover,
+body.dark-theme #usersList > .group-item:not(.active):hover {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+#usersList > .user-item:not(.active):hover::after,
+#usersList > .group-item:not(.active):hover::after,
+#usersList > .user-item:has(+ .user-item:not(.active):hover, + .group-item:not(.active):hover)::after,
+#usersList > .group-item:has(+ .user-item:not(.active):hover, + .group-item:not(.active):hover)::after {
+    display: block;
+}
+
+/* A little shorter and more translucent so the wallpaper is visibly blurred through the composer. */
+#log {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+.input-area {
+    min-height: 46px;
+    padding: 5px 6px 5px 11px;
+    gap: 6px;
+    background: color-mix(in srgb, var(--surface-container) 70%, transparent);
+    -webkit-backdrop-filter: blur(30px) saturate(165%);
+    backdrop-filter: blur(30px) saturate(165%);
+}
+.input-area input,
+body.dark-theme .input-area input {
+    height: 34px;
+    padding: 7px 11px;
+    font-size: 13px;
+}
+.input-area #sendBtn {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+}
+.input-area #sendBtn .send-btn-icon,
+.input-area #sendBtn .send-btn-icon .ui-icon {
+    width: 17px;
+    height: 17px;
+}
+#replyPreview {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 54px);
+}
+body.dark-theme .input-area {
+    background: color-mix(in srgb, var(--surface-container) 74%, transparent);
+    -webkit-backdrop-filter: blur(30px) saturate(165%);
+    backdrop-filter: blur(30px) saturate(165%);
+}
+@media (max-width: 640px) {
+    #log {
+        padding-bottom: calc(98px + env(safe-area-inset-bottom));
+    }
+    #replyPreview {
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + 52px);
+    }
+}
+
+
+/* Full-bleed glass header and composer: both bars span the complete chat pane. */
+#chatHeader.chat-header {
+    width: 100%;
+    min-height: 62px;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    padding: 10px 20px;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--surface-border) 72%, transparent);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--surface-container) 72%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    backdrop-filter: blur(28px) saturate(165%);
+    box-shadow: 0 7px 24px rgba(15, 23, 42, .10);
+    z-index: 40;
+}
+#chatHeader .chat-header-info {
+    min-width: 0;
+    justify-content: center;
+    gap: 0;
+}
+#chatHeader .chat-header-label {
+    display: none !important;
+}
+#chatHeader .chat-header-name {
+    display: block;
+    margin: 0;
+    line-height: 1.25;
+    font-size: 16px;
+    font-weight: 700;
+}
+#chatHeader .typing-indicator {
+    margin-top: 2px;
+}
+
+/* Full width, matching the header width at every viewport size. */
+#inputArea.input-area {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    min-height: 56px;
+    box-sizing: border-box;
+    transform: none;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--surface-border) 74%, transparent);
+    border-radius: 0;
+    padding: 7px 20px max(7px, env(safe-area-inset-bottom));
+    gap: 9px;
+    background: color-mix(in srgb, var(--surface-container) 70%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    backdrop-filter: blur(28px) saturate(165%);
+    box-shadow: 0 -8px 26px rgba(15, 23, 42, .10);
+    z-index: 40;
+}
+#inputArea #messageInput {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+}
+#log {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
+/* Reply preview and cancel control share one continuous glass surface. */
+#replyPreview {
+    left: 0;
+    right: 0;
+    bottom: calc(56px + 6px + env(safe-area-inset-bottom));
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    transform: none;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--surface-border) 70%, transparent);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--surface-container) 74%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    backdrop-filter: blur(28px) saturate(165%);
+    box-shadow: 0 -6px 22px rgba(15, 23, 42, .08);
+    z-index: 39;
+}
+#replyPreview .reply-preview-content {
+    min-width: 0;
+    flex: 1 1 auto;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: none;
+}
+#replyPreview .reply-preview-close {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--surface-border) 82%, transparent);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent-color) 9%, var(--surface-container));
+    color: var(--secondary-text);
+    flex: 0 0 32px;
+}
+#replyPreview .reply-preview-close:hover {
+    background: color-mix(in srgb, var(--accent-color) 18%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--accent-color) 28%, var(--surface-border));
+    color: var(--accent-color);
+}
+body.dark-theme #chatHeader.chat-header {
+    background: color-mix(in srgb, var(--surface-container) 76%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--surface-border) 82%, transparent);
+    box-shadow: 0 7px 24px rgba(0, 0, 0, .22);
+}
+body.dark-theme #inputArea.input-area {
+    background: color-mix(in srgb, var(--surface-container) 74%, transparent);
+    border-top-color: color-mix(in srgb, var(--surface-border) 82%, transparent);
+    box-shadow: 0 -8px 26px rgba(0, 0, 0, .24);
+}
+body.dark-theme #replyPreview {
+    background: color-mix(in srgb, var(--surface-container) 78%, transparent);
+    border-top-color: color-mix(in srgb, var(--surface-border) 82%, transparent);
+    box-shadow: 0 -6px 22px rgba(0, 0, 0, .20);
+}
+body.dark-theme #replyPreview .reply-preview-close {
+    background: color-mix(in srgb, var(--accent-color) 15%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--surface-border) 90%, transparent);
+}
+@media (max-width: 640px) {
+    #chatHeader.chat-header {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+    #inputArea.input-area {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+    #replyPreview {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+}
+
+
+/* Keep the composer floating while allowing it to span almost the entire chat width.
+   The header uses the same width and inset, but a slimmer profile to preserve message space. */
+#chatHeader.chat-header {
+    width: calc(100% - 24px);
+    max-width: none;
+    min-height: 50px;
+    height: 50px;
+    box-sizing: border-box;
+    flex: 0 0 50px;
+    align-self: center;
+    margin: 10px auto 0;
+    padding: 7px 15px;
+    border: 1px solid color-mix(in srgb, var(--surface-border) 76%, transparent);
+    border-radius: 25px;
+    background: color-mix(in srgb, var(--surface-container) 66%, transparent);
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+    backdrop-filter: blur(30px) saturate(170%);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .12);
+    z-index: 40;
+}
+
+/* Rounded floating pill with fixed side insets instead of a full-bleed bottom strip. */
+#inputArea.input-area {
+    left: 50%;
+    right: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: none;
+    min-height: 46px;
+    height: 46px;
+    box-sizing: border-box;
+    padding: 5px 6px 5px 12px;
+    gap: 7px;
+    border: 1px solid color-mix(in srgb, var(--surface-border) 76%, transparent);
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--surface-container) 64%, transparent);
+    -webkit-backdrop-filter: blur(32px) saturate(175%);
+    backdrop-filter: blur(32px) saturate(175%);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, .17);
+    z-index: 40;
+}
+#inputArea #messageInput {
+    height: 34px;
+    min-height: 34px;
+    padding: 6px 11px;
+}
+
+/* Reply preview floats directly above the composer and keeps the cancel icon on its glass. */
+#replyPreview {
+    left: 50%;
+    right: auto;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 54px);
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: none;
+    padding: 7px 11px 7px 13px;
+    border: 1px solid color-mix(in srgb, var(--surface-border) 76%, transparent);
+    border-radius: 19px;
+    background: color-mix(in srgb, var(--surface-container) 68%, transparent);
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+    backdrop-filter: blur(30px) saturate(170%);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .12);
+    z-index: 39;
+}
+#replyPreview .reply-preview-content {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+#replyPreview .reply-preview-close {
+    background: color-mix(in srgb, var(--accent-color) 10%, var(--surface-container));
+    border-color: color-mix(in srgb, var(--surface-border) 82%, transparent);
+}
+#log {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom));
+}
+
+body.dark-theme #chatHeader.chat-header {
+    background: color-mix(in srgb, var(--surface-container) 72%, transparent);
+    border-color: color-mix(in srgb, var(--surface-border) 86%, transparent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+}
+body.dark-theme #inputArea.input-area {
+    background: color-mix(in srgb, var(--surface-container) 72%, transparent);
+    border-color: color-mix(in srgb, var(--surface-border) 86%, transparent);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .30);
+}
+body.dark-theme #replyPreview {
+    background: color-mix(in srgb, var(--surface-container) 76%, transparent);
+    border-color: color-mix(in srgb, var(--surface-border) 88%, transparent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+}
+@media (max-width: 640px) {
+    #chatHeader.chat-header {
+        width: calc(100% - 16px);
+        height: 48px;
+        min-height: 48px;
+        flex-basis: 48px;
+        margin-top: 8px;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+    #inputArea.input-area {
+        width: calc(100% - 16px);
+        bottom: max(8px, env(safe-area-inset-bottom));
+    }
+    #replyPreview {
+        width: calc(100% - 16px);
+        bottom: calc(max(8px, env(safe-area-inset-bottom)) + 54px);
+    }
+    #log {
+        padding-bottom: calc(116px + env(safe-area-inset-bottom));
+    }
+}
+
+
+/* Make the chat header a compact full-width glass bar.
+   Keep the message composer below exactly as the floating pill version. */
+#chatHeader.chat-header {
+    width: 100%;
+    max-width: none;
+    height: 48px;
+    min-height: 48px;
+    flex: 0 0 48px;
+    align-self: stretch;
+    margin: 0;
+    padding: 6px 18px;
+    box-sizing: border-box;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--surface-border) 76%, transparent);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--surface-container) 76%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    backdrop-filter: blur(28px) saturate(170%);
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .09);
+    z-index: 40;
+}
+#chatHeader .avatar-wrapper {
+    width: 34px;
+    height: 34px;
+}
+#chatHeader .avatar.large {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+}
+#chatHeader .presence-indicator {
+    width: 8px;
+    height: 8px;
+    right: 0;
+    bottom: 0;
+    border-width: 1.5px;
+}
+#chatHeader .chat-header-info {
+    justify-content: center;
+    gap: 0;
+}
+#chatHeader .chat-header-name {
+    font-size: 15px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+#chatHeader .typing-indicator {
+    margin-top: 1px;
+    font-size: 11px;
+    line-height: 1.1;
+}
+#chatHeader .chat-header-actions {
+    align-items: center;
+    gap: 5px;
+}
+#chatHeader .chat-header-actions .icon-btn {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    padding: 0;
+    font-size: 14px;
+    border-radius: 50%;
+}
+#chatHeader .chat-header-actions .icon-btn .ui-icon {
+    width: 15px;
+    height: 15px;
+}
+body.dark-theme #chatHeader.chat-header {
+    background: color-mix(in srgb, var(--surface-container) 80%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--surface-border) 88%, transparent);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .22);
+}
+@media (max-width: 640px) {
+    #chatHeader.chat-header {
+        height: 46px;
+        min-height: 46px;
+        flex-basis: 46px;
+        padding: 5px 12px;
+    }
+    #chatHeader .avatar-wrapper,
+    #chatHeader .avatar.large {
+        width: 32px;
+        height: 32px;
+    }
+    #chatHeader .chat-header-actions .icon-btn {
+        width: 29px;
+        height: 29px;
+        min-width: 29px;
+    }
+}
+
+
+/* Slightly enlarge the full-width header and let the chat wallpaper show through its glass. */
+#chatHeader.chat-header {
+    height: 56px;
+    min-height: 56px;
+    flex-basis: 56px;
+    padding: 8px 20px;
+    position: relative;
+    background: color-mix(in srgb, var(--surface-container) 48%, transparent);
+    -webkit-backdrop-filter: blur(30px) saturate(175%);
+    backdrop-filter: blur(30px) saturate(175%);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .11);
+}
+#chatHeader .avatar-wrapper,
+#chatHeader .avatar.large {
+    width: 40px;
+    height: 40px;
+}
+#chatHeader .avatar.large {
+    font-size: 16px;
+}
+#chatHeader .presence-indicator {
+    width: 9px;
+    height: 9px;
+    border-width: 1.5px;
+}
+#chatHeader .chat-header-name {
+    font-size: 16px;
+}
+#chatHeader .chat-header-actions {
+    gap: 6px;
+}
+#chatHeader .chat-header-actions .icon-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    font-size: 15px;
+}
+#chatHeader .chat-header-actions .icon-btn .ui-icon {
+    width: 17px;
+    height: 17px;
+}
+body.dark-theme #chatHeader.chat-header {
+    background: color-mix(in srgb, var(--surface-container) 54%, transparent);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .24);
+}
+
+/* The wallpaper is painted once across the full chat pane, including beneath the header. */
+.chat-area.has-chat-wallpaper {
+    isolation: isolate;
+    background: transparent;
+}
+.chat-area.has-chat-wallpaper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--chat-wallpaper-image);
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+.chat-area.has-chat-wallpaper > #chatHeader {
+    position: relative;
+    z-index: 40;
+}
+.chat-area.has-chat-wallpaper > #log.has-wallpaper {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    background-image: none;
+}
+.chat-area.has-chat-wallpaper > #log.has-wallpaper::before {
+    content: none;
+    display: none;
+}
+@media (max-width: 640px) {
+    #chatHeader.chat-header {
+        height: 52px;
+        min-height: 52px;
+        flex-basis: 52px;
+        padding: 7px 14px;
+    }
+    #chatHeader .avatar-wrapper,
+    #chatHeader .avatar.large {
+        width: 38px;
+        height: 38px;
+    }
+    #chatHeader .chat-header-actions .icon-btn {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+    }
+    #chatHeader .chat-header-actions .icon-btn .ui-icon {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+
+/* Match the header glass to the composer without letting wallpaper tint its surface. */
+#chatHeader.chat-header {
+    background: rgba(255, 255, 255, .80);
+    -webkit-backdrop-filter: blur(32px) saturate(175%);
+    backdrop-filter: blur(32px) saturate(175%);
+    border-bottom-color: rgba(255, 255, 255, .42);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .10);
+}
+body.dark-theme #chatHeader.chat-header {
+    background: rgba(18, 22, 28, .82);
+    border-bottom-color: rgba(255, 255, 255, .12);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .26);
+}
+
+
+/* Plain solid chat header: no glass, blur, transparency, or shadows. */
+#chatHeader.chat-header {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-bottom: 1px solid var(--surface-border);
+}
+body.dark-theme #chatHeader.chat-header {
+    background: #171b22;
+    border-bottom-color: rgba(255, 255, 255, .10);
+    box-shadow: none;
+}
+
+/* Keep long messages inside the chat pane and wrap both normal words and
+   unbroken strings instead of letting a flex item widen the conversation. */
+.message-row {
+    min-width: 0;
+}
+.message-row .bubble {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 60%;
+    max-width: min(60%, 720px);
+    flex: 0 1 auto;
+}
+.bubble-text {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+@media (max-width: 640px) {
+    .message-row .bubble {
+        max-width: 88%;
+        max-width: min(88%, 560px);
+    }
+}
+
+/* Keep native mouse selection enabled throughout message bubbles.
+   Touch swipe-to-reply is handled separately by swipe.js. */
+.message-row,
+.message-row .bubble,
+.message-row .bubble * {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+}
+.message-row .msg-meta,
+.message-row .reply-btn,
+.message-row .forward-btn,
+.message-row .swipe-reply-icon {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+.message-row .bubble-text {
+    -webkit-touch-callout: default;
+    cursor: text;
 }
