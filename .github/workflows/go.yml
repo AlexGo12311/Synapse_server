@@ -30,7 +30,7 @@ jobs:
           done
       - name: Reject hardcoded local frontend endpoints
         run: |
-          if grep -RInE 'https?://(localhost|127\.0\.0\.1)(:[0-9]+)?|ws://(localhost|127\.0\.0\.1)' templates --include='*.js'; then
+          if grep -RInE 'http://|ws://|https?://(localhost|127[.]0[.]0[.]1)(:[0-9]+)?' templates --include='*.js'; then
             echo "Frontend contains a hardcoded local endpoint."
             exit 1
           fi
