@@ -3629,29 +3629,19 @@ body.dark-theme .profile-map-edit .leaflet-marker-icon {
     height: 17px;
 }
 
+/* User wallpaper is the actual chat-list background: no white wash, no scrolling with messages. */
 #log.has-wallpaper {
     isolation: isolate;
-    background-image: none;
-    background-color: var(--surface-main);
-}
-
-#log.has-wallpaper::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-        linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--surface-main) 38%, transparent),
-            color-mix(in srgb, var(--surface-main) 54%, transparent)
-        ),
-        var(--chat-wallpaper-image);
+    background-color: transparent;
+    background-image: var(--chat-wallpaper-image);
     background-size: cover;
-    background-position: center;
+    background-position: center center;
     background-repeat: no-repeat;
-    background-attachment: local;
+    background-attachment: fixed;
+}
+#log.has-wallpaper::before {
+    content: none;
+    display: none;
 }
 
 #log.has-wallpaper .bubble {
@@ -4738,5 +4728,87 @@ body.dark-theme .input-area input {
     }
     #replyPreview {
         bottom: calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+    }
+}
+
+
+/* Requested final chat polish: wallpaper clarity, calm hover, tinted tab surface and a smaller blurred composer. */
+
+/* Match the account strip: tint the entire tab bar, not only individual tabs. */
+body:not(.dark-theme) .tabbar {
+    background: color-mix(in srgb, var(--accent-color) 6%, var(--surface-container));
+    border-top-color: color-mix(in srgb, var(--accent-color) 13%, var(--surface-border));
+    box-shadow: 0 -5px 18px color-mix(in srgb, var(--accent-color) 4%, transparent);
+}
+body.dark-theme .tabbar {
+    background: color-mix(in srgb, var(--accent-color) 11%, var(--surface-container));
+    border-top-color: color-mix(in srgb, var(--accent-color) 21%, var(--surface-border));
+    box-shadow: 0 -7px 22px rgba(0, 0, 0, .16);
+}
+
+/* Hover is intentionally quiet: only the selected conversation has an accent fill. */
+#usersList > .user-item:not(.active):hover,
+#usersList > .group-item:not(.active):hover {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+}
+body.dark-theme #usersList > .user-item:not(.active):hover,
+body.dark-theme #usersList > .group-item:not(.active):hover {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+#usersList > .user-item:not(.active):hover::after,
+#usersList > .group-item:not(.active):hover::after,
+#usersList > .user-item:has(+ .user-item:not(.active):hover, + .group-item:not(.active):hover)::after,
+#usersList > .group-item:has(+ .user-item:not(.active):hover, + .group-item:not(.active):hover)::after {
+    display: block;
+}
+
+/* A little shorter and more translucent so the wallpaper is visibly blurred through the composer. */
+#log {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+.input-area {
+    min-height: 46px;
+    padding: 5px 6px 5px 11px;
+    gap: 6px;
+    background: color-mix(in srgb, var(--surface-container) 70%, transparent);
+    -webkit-backdrop-filter: blur(30px) saturate(165%);
+    backdrop-filter: blur(30px) saturate(165%);
+}
+.input-area input,
+body.dark-theme .input-area input {
+    height: 34px;
+    padding: 7px 11px;
+    font-size: 13px;
+}
+.input-area #sendBtn {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+}
+.input-area #sendBtn .send-btn-icon,
+.input-area #sendBtn .send-btn-icon .ui-icon {
+    width: 17px;
+    height: 17px;
+}
+#replyPreview {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 54px);
+}
+body.dark-theme .input-area {
+    background: color-mix(in srgb, var(--surface-container) 74%, transparent);
+    -webkit-backdrop-filter: blur(30px) saturate(165%);
+    backdrop-filter: blur(30px) saturate(165%);
+}
+@media (max-width: 640px) {
+    #log {
+        padding-bottom: calc(98px + env(safe-area-inset-bottom));
+    }
+    #replyPreview {
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + 52px);
     }
 }
