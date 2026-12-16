@@ -248,9 +248,8 @@
         
         <div class="input-area" id="inputArea" style="display:none;">
             <input id="messageInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter') send()" disabled data-i18n-placeholder="message_placeholder">
-            <button id="sendBtn" onclick="send()" disabled>
-                <span data-i18n="send">Send</span>
-                <span>➤</span>
+            <button id="sendBtn" onclick="send()" disabled aria-label="Send message" title="Send message">
+                <span class="send-btn-icon"></span>
             </button>
         </div>
         
