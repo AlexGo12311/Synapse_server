@@ -48,8 +48,8 @@ function prefixIcon(element, name) {
 function prefixHeading(selector, name) {
     document.querySelectorAll(selector).forEach(element => {
         for (const node of Array.from(element.childNodes)) {
-            if (node.nodeType === Node.TEXT_NODE && /\\p{Extended_Pictographic}/u.test(node.textContent)) {
-                node.textContent = node.textContent.replace(/\\p{Extended_Pictographic}/gu, '').trimStart();
+            if (node.nodeType === Node.TEXT_NODE && /\p{Extended_Pictographic}/u.test(node.textContent)) {
+                node.textContent = node.textContent.replace(/\p{Extended_Pictographic}/gu, '').trimStart();
             }
         }
         prefixIcon(element, name);
