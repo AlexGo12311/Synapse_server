@@ -210,7 +210,7 @@ func (s *Storage) GetGroupMessages(groupID string, viewerID string, limit int) (
 
 	// 1. Загружаем все сообщения группы
 	rows, err := s.db.DB.Query(`
-		SELECT m.id, m.group_id, m.sender, u.username, m.data, m.created_at, COALESCE(m.reply_to, '')
+		SELECT m.id, m.group_id, m.sender, u.username, m.data, m.created_at, COALESCE(m.reply_to, ''), COALESCE(m.forwarded_from, ''), COALESCE(m.forwarded_from_group, '')
 		FROM messages m
 		INNER JOIN users u ON m.sender = u.id
 		WHERE m.group_id = ?
@@ -225,12 +225,18 @@ func (s *Storage) GetGroupMessages(groupID string, viewerID string, limit int) (
 	var messages []models.GroupMessage
 	for rows.Next() {
 		var msg models.GroupMessage
-		var replyTo sql.NullString
-		if err := rows.Scan(&msg.ID, &msg.GroupID, &msg.Sender, &msg.Username, &msg.Data, &msg.CreatedAt, &replyTo); err != nil {
+		var replyTo, forwardedFrom, forwardedFromGroup sql.NullString
+		if err := rows.Scan(&msg.ID, &msg.GroupID, &msg.Sender, &msg.Username, &msg.Data, &msg.CreatedAt, &replyTo, &forwardedFrom, &forwardedFromGroup); err != nil {
 			continue
 		}
 		if replyTo.Valid {
 			msg.ReplyTo = replyTo.String
+		}
+		if forwardedFrom.Valid {
+			msg.ForwardedFrom = forwardedFrom.String
+		}
+		if forwardedFromGroup.Valid {
+			msg.ForwardedFromGroup = forwardedFromGroup.String
 		}
 		messages = append(messages, msg)
 	}
@@ -295,16 +301,16 @@ func (s *Storage) GetGroupByID(groupID string) (*models.Group, error) {
 
 func (s *Storage) GetLastGroupMessage(groupID string) (*models.GroupMessage, error) {
 	var msg models.GroupMessage
-	var replyTo sql.NullString
+	var replyTo, forwardedFrom, forwardedFromGroup sql.NullString
 
 	err := s.db.DB.QueryRow(`
-		SELECT m.id, m.group_id, m.sender, u.username, m.data, m.created_at, COALESCE(m.reply_to, '')
+		SELECT m.id, m.group_id, m.sender, u.username, m.data, m.created_at, COALESCE(m.reply_to, ''), COALESCE(m.forwarded_from, ''), COALESCE(m.forwarded_from_group, '')
 		FROM messages m
 		INNER JOIN users u ON m.sender = u.id
 		WHERE m.group_id = ?
 		ORDER BY m.created_at DESC
 		LIMIT 1
-	`, groupID).Scan(&msg.ID, &msg.GroupID, &msg.Sender, &msg.Username, &msg.Data, &msg.CreatedAt, &replyTo)
+	`, groupID).Scan(&msg.ID, &msg.GroupID, &msg.Sender, &msg.Username, &msg.Data, &msg.CreatedAt, &replyTo, &forwardedFrom, &forwardedFromGroup)
 
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -315,6 +321,12 @@ func (s *Storage) GetLastGroupMessage(groupID string) (*models.GroupMessage, err
 
 	if replyTo.Valid {
 		msg.ReplyTo = replyTo.String
+	}
+	if forwardedFrom.Valid {
+		msg.ForwardedFrom = forwardedFrom.String
+	}
+	if forwardedFromGroup.Valid {
+		msg.ForwardedFromGroup = forwardedFromGroup.String
 	}
 
 	return &msg, nil

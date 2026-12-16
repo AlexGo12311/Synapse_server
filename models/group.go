@@ -25,12 +25,14 @@ type GroupWithMembers struct {
 }
 
 type GroupMessage struct {
-	ID        string `json:"id"`
-	GroupID   string `json:"group_id"`
-	Sender    string `json:"sender"`
-	Username  string `json:"username,omitempty"`
-	Data      string `json:"data"`
-	CreatedAt int64  `json:"created_at"`
-	ReplyTo   string `json:"reply_to,omitempty"`
-	Status    string `json:"status,omitempty"` // 🆕 ОБЯЗАТЕЛЬНО для storage/groups.go
+	ID                 string `json:"id"`
+	GroupID            string `json:"group_id"`
+	Sender             string `json:"sender"`
+	Username           string `json:"username,omitempty"`
+	Data               string `json:"data"`
+	CreatedAt          int64  `json:"created_at"`
+	ReplyTo            string `json:"reply_to,omitempty"`
+	Status             string `json:"status,omitempty"`
+	ForwardedFrom      string `json:"forwarded_from,omitempty"`
+	ForwardedFromGroup string `json:"forwarded_from_group,omitempty"`
 }

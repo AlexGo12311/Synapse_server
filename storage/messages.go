@@ -13,7 +13,7 @@ func GetChatID(a, b string) string {
 	return b + ":" + a
 }
 
-func (s *Storage) SaveMessage(msg models.Message) {
+func (s *Storage) SaveMessage(msg models.Message) error {
 	chatID := GetChatID(msg.From, msg.To)
 
 	status := msg.Status
@@ -36,8 +36,10 @@ func (s *Storage) SaveMessage(msg models.Message) {
 	)
 
 	if err != nil {
-		log.Println("❌ SaveMessage error:", err)
+		log.Println("SaveMessage error:", err)
+		return err
 	}
+	return nil
 }
 
 func (s *Storage) GetMessages(chatID string) ([]models.Message, error) {

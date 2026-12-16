@@ -250,7 +250,7 @@ func (s *Server) notifyGroupCreated(userID string, group *models.Group, addedBy 
 
 	if client, ok := s.hub.Clients[userID]; ok {
 		client.Groups[group.ID] = true
-		client.Conn.WriteJSON(map[string]interface{}{
+		client.WriteJSON(map[string]interface{}{
 			"type":       "group_created",
 			"id":         group.ID,
 			"name":       group.Name,
@@ -320,7 +320,7 @@ func (s *Server) MarkGroupSeen(w http.ResponseWriter, r *http.Request) {
 						idsInterface[i] = id
 					}
 
-					senderClient.Conn.WriteJSON(map[string]interface{}{
+					senderClient.WriteJSON(map[string]interface{}{
 						"type":     "group_bulk_status_update",
 						"group_id": req.GroupID,
 						"status":   "read",
@@ -373,7 +373,7 @@ func (s *Server) RenameGroup(w http.ResponseWriter, r *http.Request) {
 	members := s.hub.Groups[req.GroupID]
 	for memberID := range members {
 		if client, ok := s.hub.Clients[memberID]; ok {
-			client.Conn.WriteJSON(map[string]interface{}{
+			client.WriteJSON(map[string]interface{}{
 				"type":     "group_renamed",
 				"group_id": req.GroupID,
 				"name":     req.Name,
@@ -465,7 +465,7 @@ func (s *Server) RemoveMemberFromGroup(w http.ResponseWriter, r *http.Request) {
 	delete(s.hub.Groups[req.GroupID], req.TargetUser)
 	if client, ok := s.hub.Clients[req.TargetUser]; ok {
 		delete(client.Groups, req.GroupID)
-		client.Conn.WriteJSON(map[string]interface{}{
+		client.WriteJSON(map[string]interface{}{
 			"type":     "group_removed",
 			"group_id": req.GroupID,
 		})
@@ -540,7 +540,7 @@ func (s *Server) DeleteGroup(w http.ResponseWriter, r *http.Request) {
 	for memberID := range members {
 		if client, ok := s.hub.Clients[memberID]; ok {
 			delete(client.Groups, req.GroupID)
-			client.Conn.WriteJSON(map[string]interface{}{
+			client.WriteJSON(map[string]interface{}{
 				"type":     "group_removed",
 				"group_id": req.GroupID,
 			})
