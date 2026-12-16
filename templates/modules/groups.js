@@ -13,7 +13,7 @@ let _seenDebounceTimer = null;
 function debouncedMarkSeen(groupId) {
     if (_seenDebounceTimer) clearTimeout(_seenDebounceTimer);
     _seenDebounceTimer = setTimeout(() => {
-        fetch('http://localhost:8080/groups/seen', {
+        fetch('/groups/seen', {
             method: 'POST',
             headers: {
                 "Authorization": "Bearer " + state.token,
@@ -30,7 +30,7 @@ function debouncedMarkSeen(groupId) {
 
 export async function loadGroups() {
     try {
-        const res = await fetch("http://localhost:8080/groups", {
+        const res = await fetch("/groups", {
             headers: { "Authorization": "Bearer " + state.token }
         });
         if (!res.ok) return;
@@ -55,7 +55,7 @@ export async function loadGroups() {
 
 export async function syncGroupCounters() {
     try {
-        const res = await fetch("http://localhost:8080/groups", {
+        const res = await fetch("/groups", {
             headers: { "Authorization": "Bearer " + state.token }
         });
         if (!res.ok) return;
@@ -203,7 +203,7 @@ export async function openGroupChat(group) {
         if (window.renderChatsList) window.renderChatsList();
     }
     
-    fetch('http://localhost:8080/groups/seen', {
+    fetch('/groups/seen', {
         method: 'POST',
         headers: {
             "Authorization": "Bearer " + state.token,
@@ -358,7 +358,7 @@ function addSystemMessage(groupId, sysMsg, forceRender = false) {
 
 export async function loadGroupHistory(groupId) {
     try {
-        const res = await fetch(`http://localhost:8080/groups/history?id=${groupId}`, {
+        const res = await fetch(`/groups/history?id=${groupId}`, {
             headers: { "Authorization": "Bearer " + state.token }
         });
         if (!res.ok) return;
@@ -641,7 +641,7 @@ export async function submitForwardMessage() {
     }
 
     try {
-        const response = await fetch('http://localhost:8080/groups/forward', {
+        const response = await fetch('/groups/forward', {
             method: 'POST',
             headers: {
                 Authorization: 'Bearer ' + state.token,
@@ -971,7 +971,7 @@ export async function submitCreateGroup() {
     }
     
     try {
-        const res = await fetch('http://localhost:8080/groups', {
+        const res = await fetch('/groups', {
             method: 'POST',
             headers: {
                 "Authorization": "Bearer " + state.token,
@@ -1187,7 +1187,7 @@ export async function submitRename() {
     }
     
     try {
-        const res = await fetch('http://localhost:8080/groups/rename', {
+        const res = await fetch('/groups/rename', {
             method: 'PUT',
             headers: {
                 "Authorization": "Bearer " + state.token,
@@ -1309,7 +1309,7 @@ export async function submitAddMembers() {
     }
     
     try {
-        const res = await fetch('http://localhost:8080/groups/add-members', {
+        const res = await fetch('/groups/add-members', {
             method: 'POST',
             headers: {
                 "Authorization": "Bearer " + state.token,
@@ -1348,7 +1348,7 @@ export async function removeMember(targetUserId) {
     if (!confirm(`Remove ${userName} from the group?`)) return;
     
     try {
-        const res = await fetch('http://localhost:8080/groups/remove-member', {
+        const res = await fetch('/groups/remove-member', {
             method: 'POST',
             headers: {
                 "Authorization": "Bearer " + state.token,
@@ -1382,7 +1382,7 @@ export async function leaveGroup() {
     if (!confirm(t('confirm_leave') || 'Are you sure you want to leave this group?')) return;
     
     try {
-        const res = await fetch('http://localhost:8080/groups/leave', {
+        const res = await fetch('/groups/leave', {
             method: 'POST',
             headers: {
                 "Authorization": "Bearer " + state.token,
@@ -1424,7 +1424,7 @@ export async function deleteGroup() {
     if (!confirm(t('confirm_delete') || 'Delete this group for everyone? This cannot be undone.')) return;
     
     try {
-        const res = await fetch('http://localhost:8080/groups/delete', {
+        const res = await fetch('/groups/delete', {
             method: 'DELETE',
             headers: {
                 "Authorization": "Bearer " + state.token,
